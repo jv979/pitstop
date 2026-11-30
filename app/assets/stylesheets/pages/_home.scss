@@ -1,1 +1,198 @@
-// Specific CSS for your home-page
+// Home: tela escura de painel de aeroporto, com o cadastro ao lado
+
+.home {
+  background: $painel;
+  color: $letra;
+  min-height: calc(100vh - 65px); // tela cheia menos a navbar
+  display: flex;
+  align-items: center;
+  padding: 48px 24px;
+}
+
+.home-miolo {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.home-cab {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid $painel-borda;
+  font: 600 13px $headers-font;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: $cinza;
+}
+
+.ambar { color: $ambar; }
+
+// ── Título em plaquinhas que viram ──
+.flap {
+  --t: clamp(22px, 3.6vw, 40px);
+  margin: 0;
+}
+
+.flap-largo,
+.flap-curto {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.flap-curto { display: none; }
+
+.flap-linha {
+  display: flex;
+  gap: 3px;
+}
+
+.flap b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--t);
+  height: calc(var(--t) * 1.38);
+  border-radius: 3px;
+  background: $placa;
+  color: $letra;
+  font-family: $headers-font;
+  font-weight: 600;
+  font-size: calc(var(--t) * .98);
+  line-height: 1;
+  animation: virar .5s both;
+  animation-delay: calc(var(--ordem) * 28ms);
+}
+
+// a divisão entre as duas metades da plaquinha
+.flap b::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: $placa-risco;
+}
+
+.flap b.vazia { background: transparent; }
+.flap b.vazia::after { display: none; }
+.flap b.ambar { color: $ambar; }
+
+@keyframes virar {
+  0%   { transform: rotateX(90deg); color: transparent; }
+  60%  { transform: rotateX(-12deg); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap b { animation: none; }
+}
+
+.home-sub {
+  color: $cinza-claro;
+  font-size: 18px;
+  max-width: 44ch;
+  margin: 24px 0 0;
+}
+
+// ── Cadastro ──
+.home-conta {
+  border-left: 1px solid $painel-borda;
+  padding-left: 40px;
+
+  h2 {
+    font: 600 15px $headers-font;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: $letra;
+    margin: 0;
+  }
+
+  label {
+    display: block;
+    margin: 16px 0 5px;
+    font: 600 13px $headers-font;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: $cinza-claro;
+  }
+
+  input[type="email"],
+  input[type="password"] {
+    width: 100%;
+    padding: 11px 12px;
+    font: 16px $body-font;
+    color: $letra;
+    background: $painel;
+    border: 1.5px solid $cinza;
+    border-radius: 0;
+    outline: none;
+    transition: border-color .15s;
+
+    &:hover { border-color: $cinza-claro; }
+
+    &:focus {
+      border-color: $ambar;
+      box-shadow: 0 0 0 1px $ambar;
+    }
+  }
+}
+
+.btn-ambar {
+  display: block;
+  width: 100%;
+  margin-top: 22px;
+  padding: 12px 22px;
+  border: 0;
+  background: $ambar;
+  color: $painel;
+  font: 600 17px $headers-font;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover { filter: brightness(1.06); }
+}
+
+.home-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 15px;
+  color: $cinza-claro;
+
+  &:hover { color: $letra; }
+}
+
+// ── Celular ──
+@media (max-width: 720px) {
+  .home {
+    align-items: flex-start;
+    padding: 30px 16px 40px;
+  }
+
+  .home-miolo {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .flap { --t: min(36px, calc((100vw - 32px - 27px) / 9.2)); }
+  .flap-largo { display: none; }
+  .flap-curto { display: flex; gap: 5px; }
+
+  .home-sub { font-size: 17px; }
+
+  .home-conta {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid $painel-borda;
+    padding-top: 24px;
+  }
+}
