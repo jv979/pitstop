@@ -1,2 +1,59 @@
-<h1>Pages#home</h1>
-<p>Find me in app/views/pages/home.html.erb</p>
+<div class="home">
+  <div class="home-miolo">
+    <div class="home-texto">
+      <div class="home-cab">
+        <span>Conexões · Transfer</span>
+        <span class="ambar">Escala longa</span>
+      </div>
+
+      <h1 class="flap">
+        <span class="visually-hidden">Vai ficar horas esperando o próximo voo?</span>
+        <%# duas quebras de linha: uma para tela larga, outra para celular %>
+        <% { "flap-largo" => ["VAI FICAR HORAS", "ESPERANDO O", "PRÓXIMO VOO?"],
+             "flap-curto" => ["VAI FICAR", "HORAS", "ESPERANDO", "O PRÓXIMO", "VOO?"] }.each do |classe, linhas| %>
+          <span class="<%= classe %>" aria-hidden="true">
+            <% ordem = 0 %>
+            <% linhas.each do |linha| %>
+              <span class="flap-linha">
+                <% linha.split(" ").each_with_index do |palavra, i| %>
+                  <% if i > 0 %>
+                    <% ordem += 1 %>
+                    <b class="vazia"></b>
+                  <% end %>
+                  <%# a palavra de destaque fica em âmbar %>
+                  <% palavra.each_char do |letra| %>
+                    <% ordem += 1 %>
+                    <b class="<%= "ambar" if palavra == "ESPERANDO" %>" style="--ordem: <%= ordem %>"><%= letra %></b>
+                  <% end %>
+                <% end %>
+              </span>
+            <% end %>
+          </span>
+        <% end %>
+      </h1>
+
+      <p class="home-sub">
+        Conta onde é a escala e a que horas você chega e sai.
+        A gente te diz se dá pra dar uma volta e o que ver.
+      </p>
+    </div>
+
+    <% unless user_signed_in? %>
+      <div class="home-conta">
+        <h2>Criar conta</h2>
+
+        <%= form_with model: User.new, scope: :user, url: user_registration_path do |f| %>
+          <%= f.label :email, "E-mail" %>
+          <%= f.email_field :email, required: true, autocomplete: "email" %>
+
+          <%= f.label :password, "Senha" %>
+          <%= f.password_field :password, required: true, autocomplete: "new-password" %>
+
+          <%= f.submit "Criar conta e começar", class: "btn-ambar" %>
+        <% end %>
+
+        <%= link_to "Já tenho conta", new_user_session_path, class: "home-link" %>
+      </div>
+    <% end %>
+  </div>
+</div>
