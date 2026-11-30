@@ -38,7 +38,12 @@
       </p>
     </div>
 
-    <% unless user_signed_in? %>
+    <% if user_signed_in? %>
+      <div class="home-conta">
+        <h2>Você já entrou</h2>
+        <%= link_to "Minhas escalas", chats_path, class: "btn-ambar text-center text-decoration-none" %>
+      </div>
+    <% else %>
       <div class="home-conta">
         <h2>Criar conta</h2>
 
