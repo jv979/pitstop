@@ -1,2 +1,47 @@
-<h1>Pages#home</h1>
-<p>Find me in app/views/pages/home.html.erb</p>
+<div class="bg-primary text-light min-vh-100 d-flex align-items-center">
+  <div class="container py-5 w-100">
+    <div class="row align-items-center g-4">
+      <div class="col-md">
+        <div class="d-flex justify-content-between border-bottom border-secondary pb-2 mb-4 small text-uppercase fw-semibold">
+          <span class="text-secondary">Conexões · Transfer</span>
+          <span class="text-warning">Escala longa</span>
+        </div>
+        <h1 class="display-5 fw-bold text-uppercase">
+          Vai ficar horas esperando o próximo <span class="text-warning">voo?</span>
+        </h1>
+        <p class="lead text-light opacity-75 mt-3 mb-0">
+          Conta onde é a escala e a que horas você chega e sai.
+          A gente te diz se dá pra dar uma volta e o que ver.
+        </p>
+      </div>
+
+      <% unless user_signed_in? %>
+        <div class="col-auto d-none d-md-flex align-self-stretch">
+          <div class="vr text-secondary"></div>
+        </div>
+
+        <div class="col-md-5" data-bs-theme="dark">
+          <hr class="d-md-none border-secondary opacity-100 mt-0 mb-4">
+          <h2 class="h6 text-uppercase fw-semibold mb-3">Criar conta</h2>
+
+          <%= form_with model: User.new, scope: :user, url: user_registration_path do |f| %>
+            <div class="mb-3">
+              <%= f.label :email, "E-mail", class: "form-label small text-uppercase text-secondary fw-semibold mb-1" %>
+              <%= f.email_field :email, required: true, autocomplete: "email",
+                    class: "form-control form-control-lg rounded-0 bg-primary border-secondary text-light" %>
+            </div>
+            <div class="mb-4">
+              <%= f.label :password, "Senha", class: "form-label small text-uppercase text-secondary fw-semibold mb-1" %>
+              <%= f.password_field :password, required: true, autocomplete: "new-password",
+                    class: "form-control form-control-lg rounded-0 bg-primary border-secondary text-light" %>
+            </div>
+            <%= f.submit "Criar conta e começar",
+                  class: "btn btn-warning btn-lg w-100 rounded-0 text-uppercase fw-semibold" %>
+          <% end %>
+
+          <%= link_to "Já tenho conta", new_user_session_path, class: "d-block mt-3 link-light link-opacity-75" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
