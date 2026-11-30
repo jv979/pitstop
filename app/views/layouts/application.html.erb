@@ -24,6 +24,14 @@
   </head>
 
   <body>
-    <%= yield %>
+    <%= link_to "Pular para o conteúdo", "#main-content", class: "visually-hidden-focusable" %>
+    <header>
+      <%= render "shared/navbar" %>
+    </header>
+
+    <main id="main-content">
+      <%= render "shared/flashes" %>
+      <%= yield %>
+    </main>
   </body>
 </html>
