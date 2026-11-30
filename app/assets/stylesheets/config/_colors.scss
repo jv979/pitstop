@@ -1,10 +1,25 @@
-// Define variables for your color scheme
+// Cores do PitStop (mesmas das telas que o grupo aprovou)
 
-// For example:
-$red: #FD1015;
-$blue: #0D6EFD;
-$yellow: #FFC65A;
-$orange: #E67E22;
-$green: #1EDD88;
-$gray: #0E0000;
-$light-gray: #F4F4F4;
+// Terminal: fundo claro das páginas
+$terminal:      #ECEEF1;
+$terminal-2:    #F5F6F8;
+$linha:         #CDD2DB;
+
+// Painel: o quadro escuro de embarque
+$painel:        #121A2B;
+$placa:         #22304D;
+$placa-risco:   #0C1220;
+$painel-linha:  #212C45;
+$painel-borda:  #2A3754;
+$letra:         #F4F1E8;
+
+// Texto
+$tinta:         #141B2A;
+$tinta-2:       #4B5468;
+$cinza:         #8C97AD;
+$cinza-claro:   #AEB6C6;
+
+// Status
+$verde:         #49BE84; // Saída possível
+$ambar:         #F2B33D; // destaque (último P do logo, texto dos botões)
+$vermelho:      #F06B4F; // Permanecer no aeroporto
