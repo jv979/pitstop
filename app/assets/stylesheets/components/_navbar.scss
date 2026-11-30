@@ -1,6 +1,10 @@
+// Navbar escura, a mesma em todas as páginas
 .navbar-lewagon {
   justify-content: space-between;
-  background: white;
+  background: $painel;
+  border-bottom: 1px solid $painel-borda;
+  padding: 12px 8px;
+  font-weight: 500;
 }
 
 .navbar-lewagon .navbar-collapse {
@@ -10,4 +14,31 @@
 .navbar-lewagon .navbar-brand img {
   height: 22px;
   width: auto;
+}
+
+.navbar-lewagon .nav-link {
+  color: $letra;
+}
+
+.navbar-lewagon .nav-link:hover,
+.navbar-lewagon .nav-link:focus {
+  color: $ambar;
+}
+
+// "Criar conta" como botão de contorno
+.navbar-lewagon .nav-contorno {
+  font-family: $headers-font;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1.5px $letra;
+  padding: 6px 14px !important;
+  margin-left: 12px;
+}
+
+@media (max-width: 575.98px) {
+  .navbar-lewagon .nav-contorno {
+    display: inline-block;
+    margin: 8px 0 4px;
+  }
 }

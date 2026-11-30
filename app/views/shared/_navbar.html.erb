@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-sm navbar-lewagon bg-primary border-bottom border-secondary" data-bs-theme="dark">
+<nav class="navbar navbar-expand-sm navbar-lewagon" data-bs-theme="dark">
   <div class="container-fluid">
     <%= link_to root_path, class: "navbar-brand" do %>
       <%= image_tag "logo.svg", alt: "PitStop", height: 22 %>
@@ -18,9 +18,11 @@
           <li class="nav-item">
             <%= link_to "Entrar", new_user_session_path, class: "nav-link" %>
           </li>
-          <li class="nav-item">
-            <%= link_to "Criar conta", new_user_registration_path, class: "nav-link" %>
-          </li>
+          <% unless current_page?(root_path) %>
+            <li class="nav-item">
+              <%= link_to "Criar conta", new_user_registration_path, class: "nav-link nav-contorno" %>
+            </li>
+          <% end %>
         <% end %>
       </ul>
     </div>
