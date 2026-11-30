@@ -15,12 +15,15 @@
             <% ordem = 0 %>
             <% linhas.each do |linha| %>
               <span class="flap-linha">
-                <% linha.each_char do |letra| %>
-                  <% ordem += 1 %>
-                  <% if letra == " " %>
+                <% linha.split(" ").each_with_index do |palavra, i| %>
+                  <% if i > 0 %>
+                    <% ordem += 1 %>
                     <b class="vazia"></b>
-                  <% else %>
-                    <b class="<%= "ambar" if letra == "?" %>" style="--ordem: <%= ordem %>"><%= letra %></b>
+                  <% end %>
+                  <%# a palavra de destaque fica em âmbar %>
+                  <% palavra.each_char do |letra| %>
+                    <% ordem += 1 %>
+                    <b class="<%= "ambar" if palavra == "ESPERANDO" %>" style="--ordem: <%= ordem %>"><%= letra %></b>
                   <% end %>
                 <% end %>
               </span>
