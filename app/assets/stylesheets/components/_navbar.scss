@@ -21,7 +21,8 @@
 }
 
 .navbar-lewagon .nav-link:hover,
-.navbar-lewagon .nav-link:focus {
+.navbar-lewagon .nav-link:focus,
+.navbar-lewagon .nav-link.active {
   color: $ambar;
 }
 
@@ -41,4 +42,8 @@
     display: inline-block;
     margin: 8px 0 4px;
   }
+}
+
+.navbar-lewagon .nav-link.active {
+  box-shadow: inset 0 -2px 0 $ambar;
 }

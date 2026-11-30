@@ -1,20 +1,24 @@
-<h2>Log in</h2>
+<div class="porta">
+  <div class="porta-cartao">
+    <h1>Entrar</h1>
 
-<%= simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-  <div class="form-inputs">
-    <%= f.input :email,
-                required: false,
-                autofocus: true,
-                input_html: { autocomplete: "email" } %>
-    <%= f.input :password,
-                required: false,
-                input_html: { autocomplete: "current-password" } %>
-    <%= f.input :remember_me, as: :boolean if devise_mapping.rememberable? %>
+    <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+      <%= f.input :email,
+                  label: "E-mail",
+                  required: false,
+                  autofocus: true,
+                  input_html: { autocomplete: "email" } %>
+      <%= f.input :password,
+                  label: "Senha",
+                  required: false,
+                  input_html: { autocomplete: "current-password" } %>
+      <%= f.input :remember_me, as: :boolean, label: "Continuar conectado" if devise_mapping.rememberable? %>
+
+      <%= f.button :submit, "Entrar", class: "btn-ambar" %>
+    <% end %>
+
+    <p class="porta-rodape">
+      Ainda não tem conta? <%= link_to "Criar conta", new_registration_path(resource_name) %>
+    </p>
   </div>
-
-  <div class="form-actions">
-    <%= f.button :submit, "Log in" %>
-  </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
+</div>

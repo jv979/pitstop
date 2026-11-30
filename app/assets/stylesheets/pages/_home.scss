@@ -148,6 +148,7 @@
 
 .btn-ambar {
   display: block;
+  border-radius: 0;
   width: 100%;
   margin-top: 22px;
   padding: 12px 22px;
@@ -159,7 +160,7 @@
   text-transform: uppercase;
   cursor: pointer;
 
-  &:hover { filter: brightness(1.06); }
+  &:hover { filter: brightness(1.06); background: $ambar; color: $painel; }
 }
 
 .home-link {

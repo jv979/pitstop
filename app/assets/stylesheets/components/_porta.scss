@@ -1,0 +1,91 @@
+// Telas de antes de entrar (entrar, criar conta): escuras como a home
+
+.porta {
+  background: $painel;
+  color: $letra;
+  min-height: calc(100vh - 65px); // tela cheia menos a navbar
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+}
+
+.porta-cartao {
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid $painel-borda;
+  padding: 28px 26px;
+
+  h1 {
+    font-family: $body-font;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin: 0 0 8px;
+  }
+
+  // campos do simple_form
+  .form-label {
+    display: block;
+    margin: 16px 0 5px;
+    font: 600 13px $headers-font;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: $cinza-claro;
+
+    abbr { display: none; } // tira o asterisco de obrigatório
+  }
+
+  .form-control {
+    padding: 11px 12px;
+    font: 16px $body-font;
+    color: $letra;
+    background: $painel;
+    border: 1.5px solid $cinza;
+    border-radius: 0;
+    transition: border-color .15s;
+
+    &:hover { border-color: $cinza-claro; }
+
+    &:focus {
+      color: $letra;
+      background: $painel;
+      border-color: $ambar;
+      box-shadow: 0 0 0 1px $ambar;
+    }
+
+    &.is-invalid { border-color: $vermelho; }
+  }
+
+  .form-text { color: $cinza; }
+  .invalid-feedback { color: $vermelho; }
+
+  .alert-danger {
+    position: static; // o template deixa os avisos fixos no canto
+    background: transparent;
+    border: 1px solid $vermelho;
+    color: $vermelho;
+    border-radius: 0;
+    margin: 16px 0 0;
+  }
+
+  .form-check { margin-top: 14px; }
+  .form-check-label { color: $cinza-claro; font-size: 15px; }
+
+  .form-check-input {
+    background-color: $painel;
+    border-color: $cinza;
+
+    &:checked { background-color: $ambar; border-color: $ambar; }
+  }
+
+  .mb-3 { margin-bottom: 0 !important; }
+}
+
+.porta-rodape {
+  margin: 16px 0 0;
+  font-size: 15px;
+  color: $cinza-claro;
+
+  a { color: $letra; }
+}

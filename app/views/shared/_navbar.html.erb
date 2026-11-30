@@ -12,6 +12,9 @@
       <ul class="navbar-nav ms-auto">
         <% if user_signed_in? %>
           <li class="nav-item">
+            <%= link_to "Minhas escalas", chats_path, class: "nav-link #{'active' if controller_name == 'chats'}" %>
+          </li>
+          <li class="nav-item">
             <%= link_to "Sair", destroy_user_session_path, data: { turbo_method: :delete }, class: "nav-link" %>
           </li>
         <% else %>
