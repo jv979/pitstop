@@ -50,7 +50,7 @@ class Chat < ApplicationRecord
   def responder
     ruby_llm_chat = RubyLLM.chat
     ruby_llm_chat.with_instructions(SYSTEM_PROMPT)
-    ruby_llm_chat.with_thinking(effort: :medium)
+    ruby_llm_chat.with_thinking(effort: :low)
 
     messages.order(:created_at).each do |message|
       ruby_llm_chat.add_message(role: message.role, content: message.content)
