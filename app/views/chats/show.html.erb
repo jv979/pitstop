@@ -35,7 +35,7 @@
     <% end %>
   </div>
 
-  <%= form_with model: [@chat, @message], class: "mt-4" do |f| %>
+  <%= form_with model: [@chat, @message], class: "mt-4", id: "nova-mensagem", data: { turbo: false } do |f| %>
     <% if @message.errors.any? %>
       <p class="text-danger">Escreva uma mensagem antes de enviar.</p>
     <% end %>
