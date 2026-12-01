@@ -8,7 +8,7 @@ class MessagesController < ApplicationController
 
     if @message.save
       @chat.responder
-      redirect_to chat_path(@chat)
+      redirect_to chat_path(@chat, anchor: "nova-mensagem")
     else
       @layover = @chat.layover
       @messages = @chat.messages.order(:created_at)

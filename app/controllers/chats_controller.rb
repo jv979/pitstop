@@ -26,7 +26,7 @@ class ChatsController < ApplicationController
 
     if @message.save
       @chat.responder
-      redirect_to chat_path(@chat)
+      redirect_to chat_path(@chat, anchor: "nova-mensagem")
     else
       render :new, status: :unprocessable_entity
     end
