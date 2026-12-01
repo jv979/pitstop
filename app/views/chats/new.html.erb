@@ -1,0 +1,19 @@
+<div class="miolo">
+  <%= link_to "← Minhas escalas", chats_path, class: "voltar" %>
+
+  <div class="titulo-pg">
+    <h1>Nova escala</h1>
+  </div>
+
+  <p class="vazio">Escreva o <b>aeroporto</b>, a <b>hora que você chega</b> e a <b>hora que sai</b>.</p>
+
+  <%= form_with model: @message, url: chats_path do |f| %>
+    <% if @message.errors.any? %>
+      <p class="text-danger">Escreva a sua escala antes de enviar.</p>
+    <% end %>
+
+    <%= f.text_area :content, rows: 4, class: "form-control mb-3",
+          placeholder: "Ex.: escala em Amsterdã, chego 08:10 e saio 17:25" %>
+    <%= f.submit "Enviar", class: "btn btn-primary" %>
+  <% end %>
+</div>
