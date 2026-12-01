@@ -1,10 +1,10 @@
 # Seed do PitStop: usuário de teste com 3 escalas.
 # Rodar com: rails db:seed (pode rodar mais de uma vez, ele recria as escalas)
-# Login de teste: teste@pitstop.com / 123456
+# A senha vem do .env: SEED_PASSWORD=...
 
 puts "Criando usuário de teste..."
 user = User.find_or_create_by!(email: "teste@pitstop.com") do |u|
-  u.password = "123456"
+  u.password = ENV.fetch("SEED_PASSWORD")
 end
 
 puts "Apagando as escalas antigas do usuário de teste..."
