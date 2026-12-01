@@ -8,6 +8,7 @@ class ChatsController < ApplicationController
     @chat = current_user.chats.find(params[:id])
     @layover = @chat.layover
     @messages = @chat.messages.order(:created_at)
+    @message = Message.new
   end
 
   def new
@@ -15,7 +16,6 @@ class ChatsController < ApplicationController
   end
 
   # A escala nasce com a primeira mensagem de quem escreveu.
-  # O título e o painel quem preenche é a IA, quando ela entrar.
   def create
     @chat = Chat.new
     @chat.user = current_user
@@ -25,6 +25,7 @@ class ChatsController < ApplicationController
     @message.chat = @chat
 
     if @message.save
+      @chat.responder
       redirect_to chat_path(@chat)
     else
       render :new, status: :unprocessable_entity
