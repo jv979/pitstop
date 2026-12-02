@@ -19,13 +19,19 @@
       <% @chats.each do |chat| %>
         <% layover = chat.layover %>
         <% status = status_escala(layover) %>
-        <%= link_to chat_path(chat), class: "item" do %>
-          <span class="cod"><%= layover&.airport || "—" %></span>
-          <span class="data"><%= [chat.title, data_curta(chat.created_at)].compact.join(" · ") %></span>
-          <span class="t1 num"><%= horas(layover&.layover_minutes) %></span>
-          <span class="t2 num"><%= horas(layover&.itinerary_minutes) %></span>
-          <span class="st <%= status[:classe] %>"><%= status[:texto] %></span>
-        <% end %>
+        <div class="escala">
+          <%= link_to chat_path(chat), class: "item" do %>
+            <span class="cod"><%= layover&.airport || "—" %></span>
+            <span class="data"><%= [chat.title, data_curta(chat.created_at)].compact.join(" · ") %></span>
+            <span class="t1 num"><%= horas(layover&.layover_minutes) %></span>
+            <span class="t2 num"><%= horas(layover&.itinerary_minutes) %></span>
+            <span class="st <%= status[:classe] %>"><%= status[:texto] %></span>
+          <% end %>
+          <%= button_to chat_path(chat), method: :delete, class: "lixeira", "aria-label": "Excluir escala",
+                form: { data: { turbo_confirm: "Excluir esta escala? A conversa também será apagada." } } do %>
+            <i class="fa-regular fa-trash-can"></i>
+          <% end %>
+        </div>
       <% end %>
     </div>
   <% end %>

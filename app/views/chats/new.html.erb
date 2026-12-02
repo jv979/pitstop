@@ -2,7 +2,7 @@
   <%= link_to "← Minhas escalas", chats_path, class: "voltar" %>
 
   <div class="chat-colunas">
-    <div id="quadro">
+    <div id="quadro" class="lado">
       <%= render "chats/quadro", chat: Chat.new, layover: nil %>
     </div>
 
