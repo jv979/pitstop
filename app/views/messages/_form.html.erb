@@ -1,9 +1,12 @@
-<%= form_with model: [chat, message] do |f| %>
+<%= form_with model: [chat, message],
+              data: { controller: "espera",
+                      action: "turbo:submit-start->espera#call turbo:submit-end->espera#call" } do |f| %>
   <% if message.errors.any? %>
     <p class="text-danger"><%= message.errors[:content].first %></p>
   <% end %>
 
-  <%= f.text_area :content, rows: 3, class: "form-control mb-3",
+  <%= f.text_area :content, rows: 3, required: true, class: "form-control mb-3",
         placeholder: "Ex.: na verdade saio às 18:00" %>
   <%= f.submit "Enviar", class: "btn btn-primary" %>
+  <span class="d-none ms-3" data-espera-target="aviso">Carregando...</span>
 <% end %>
