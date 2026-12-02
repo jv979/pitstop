@@ -28,4 +28,19 @@
 #       enabled: "ON"
 
 en:
-  hello: "Hello world"
+  # Erros que aparecem embaixo dos campos (criar conta)
+  errors:
+    messages:
+      blank: "não pode ficar em branco"
+      invalid: "não é válido"
+      taken: "já tem conta"
+      confirmation: "não é igual à senha"
+      too_short:
+        one: "precisa ter no mínimo 1 caractere"
+        other: "precisa ter no mínimo %{count} caracteres"
+  activerecord:
+    attributes:
+      user:
+        email: "E-mail"
+        password: "Senha"
+        password_confirmation: "Confirmação da senha"
