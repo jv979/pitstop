@@ -1,0 +1,8 @@
+<%= turbo_stream.append "messages" do %>
+  <%= render "messages/message", message: @message %>
+  <%= render "messages/message", message: @assistant_message %>
+<% end %>
+
+<%= turbo_stream.update "nova-mensagem" do %>
+  <%= render "messages/form", chat: @chat, message: Message.new %>
+<% end %>
