@@ -7,13 +7,16 @@
 
   <p class="vazio">Escreva o <b>aeroporto</b>, a <b>hora que você chega</b> e a <b>hora que sai</b>.</p>
 
-  <%= form_with model: @message, url: chats_path do |f| %>
+  <%= form_with model: @message, url: chats_path,
+                data: { controller: "espera",
+                        action: "turbo:submit-start->espera#call turbo:submit-end->espera#call" } do |f| %>
     <% if @message.errors.any? %>
       <p class="text-danger">Escreva a sua escala antes de enviar.</p>
     <% end %>
 
-    <%= f.text_area :content, rows: 4, class: "form-control mb-3",
+    <%= f.text_area :content, rows: 4, required: true, class: "form-control mb-3",
           placeholder: "Ex.: escala em Amsterdã (Schiphol), chego 08:10 e saio 17:25" %>
     <%= f.submit "Enviar", class: "btn btn-primary" %>
+    <span class="d-none ms-3" data-espera-target="aviso">Carregando...</span>
   <% end %>
 </div>
