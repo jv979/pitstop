@@ -1,25 +1,8 @@
 <div class="miolo">
   <%= link_to "← Minhas escalas", chats_path, class: "voltar" %>
 
-  <% status = status_escala(@layover) %>
-  <div class="painel">
-    <div class="painel-topo">
-      <span class="k"><%= [@layover&.airport, @chat.title].compact.join(" · ") %></span>
-      <span class="<%= status[:classe] %>"><%= status[:texto] %></span>
-    </div>
-    <div class="linha">
-      <span>Entre voos</span>
-      <span class="r"><%= horas(@layover&.layover_minutes) %></span>
-    </div>
-    <div class="linha">
-      <span>Para o roteiro</span>
-      <span class="r <%= "verde" if @layover&.itinerary_minutes.to_i.positive? %>"><%= horas(@layover&.itinerary_minutes) %></span>
-    </div>
-    <% if @layover %>
-      <div class="barra">
-        <div class="trilho"><i class="cidade" style="width: <%= porcentagem_cidade(@layover) %>%"></i></div>
-      </div>
-    <% end %>
+  <div id="quadro">
+    <%= render "chats/quadro", chat: @chat, layover: @layover %>
   </div>
 
   <div class="conversa" id="messages">
