@@ -1,0 +1,8 @@
+<div class="msg <%= message.role == "user" ? "eu" : "ia" %>">
+  <span class="quem"><%= message.role == "user" ? "Você" : "PitStop" %></span>
+  <% if message.role == "user" %>
+    <%= simple_format(message.content) %>
+  <% else %>
+    <%= raw(render_markdown(message.content)) %>
+  <% end %>
+</div>

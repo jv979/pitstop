@@ -7,12 +7,23 @@ class MessagesController < ApplicationController
     @message.chat = @chat
 
     if @message.save
-      @chat.responder
-      redirect_to chat_path(@chat, anchor: "nova-mensagem")
+      @assistant_message = @chat.responder
+
+      respond_to do |format|
+        format.turbo_stream # app/views/messages/create.turbo_stream.erb
+        format.html { redirect_to chat_path(@chat, anchor: "nova-mensagem") }
+      end
     else
       @layover = @chat.layover
       @messages = @chat.messages.order(:created_at)
-      render "chats/show", status: :unprocessable_entity
+
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("nova-mensagem", partial: "messages/form",
+                                                                    locals: { chat: @chat, message: @message })
+        end
+        format.html { render "chats/show", status: :unprocessable_entity }
+      end
     end
   end
 
