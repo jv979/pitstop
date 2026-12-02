@@ -10,9 +10,17 @@
 }
 
 // ── quadro ──
-#quadro {
+.lado {
   position: sticky;
   top: 20px;
+}
+
+.excluir {
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: darken($vermelho, 25%);
+  text-decoration: underline;
 }
 
 .quadro {
@@ -146,7 +154,7 @@
 @media (max-width: 720px) {
   .chat-colunas { grid-template-columns: minmax(0, 1fr); }
 
-  #quadro { position: static; }
+  .lado { position: static; }
 
   .quadro {
     display: grid;

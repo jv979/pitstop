@@ -2,8 +2,13 @@
   <%= link_to "← Minhas escalas", chats_path, class: "voltar" %>
 
   <div class="chat-colunas">
-    <div id="quadro">
-      <%= render "chats/quadro", chat: @chat, layover: @layover %>
+    <div class="lado">
+      <div id="quadro">
+        <%= render "chats/quadro", chat: @chat, layover: @layover %>
+      </div>
+
+      <%= button_to "Excluir escala", chat_path(@chat), method: :delete, class: "excluir",
+            form: { data: { turbo_confirm: "Excluir esta escala? A conversa também será apagada." } } %>
     </div>
 
     <div class="folha">

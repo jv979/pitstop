@@ -111,6 +111,34 @@
   &:hover { background: lighten($painel, 4%); }
 }
 
+// linha da lista: o link da escala e a lixeira ao lado
+.escala {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid $painel-linha;
+
+  &:last-child { border-bottom: 0; }
+
+  .item {
+    flex: 1;
+    min-width: 0;
+    border-bottom: 0;
+  }
+}
+
+.escalas .cab { padding-right: 38px; } // espaço da lixeira
+
+.lixeira {
+  width: 44px;
+  height: 44px;
+  margin: 0 -12px 0 6px;
+  border: 0;
+  background: none;
+  color: $cinza;
+
+  &:hover { color: $vermelho; }
+}
+
 .escalas .cod {
   color: $ambar;
   font-weight: 600;
