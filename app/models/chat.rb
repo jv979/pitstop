@@ -75,6 +75,10 @@ class Chat < ApplicationRecord
     assistant_message = messages.create(role: "assistant", content: response.content)
     atualizar_quadro
     assistant_message
+  rescue StandardError => e
+    # Se a IA falhar, a conversa avisa em vez de dar erro 500
+    Rails.logger.error("IA não respondeu: #{e.message}")
+    messages.create(role: "assistant", content: "Não consegui responder agora. Tente de novo em instantes.")
   end
 
   private
