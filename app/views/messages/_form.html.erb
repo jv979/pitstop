@@ -1,6 +1,6 @@
 <%= form_with model: [chat, message] do |f| %>
   <% if message.errors.any? %>
-    <p class="text-danger">Escreva uma mensagem antes de enviar.</p>
+    <p class="text-danger"><%= message.errors[:content].first %></p>
   <% end %>
 
   <%= f.text_area :content, rows: 3, class: "form-control mb-3",
