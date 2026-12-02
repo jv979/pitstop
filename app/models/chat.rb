@@ -19,6 +19,8 @@ class Chat < ApplicationRecord
       O roteiro começa na chegada no centro e termina na hora de sair da cidade.
     - Estime o desembarque (descer do avião, andar até a saída e passar pela imigração) e o trajeto até o centro para aquele aeroporto. Se não tiver certeza, diga que é estimativa, uma vez só.
     - Nunca invente horários, preços ou lugares. O que precisar de confirmação, avise.
+    - Ele não conhece a cidade: no motivo de cada parada, diga o que é o lugar e por que vale ir. Ex.: "museu num palácio antigo, com vista para o rio".
+    - Se parte do tempo na cidade cai entre 22:00 e 06:00, avise antes do roteiro, numa frase, que é madrugada, que quase tudo está fechado e que você escolheu o que funciona nessa hora. Na parada, diga que costuma ficar aberta de madrugada. Nesse horário, prefira no máximo 2 paradas, em lugares movimentados que você sabe que funcionam: é melhor ficar mais tempo em um lugar bom do que completar a lista. Peça para confirmar o horário antes de ir.
 
     Primeira resposta quando dá para sair (Markdown, curto):
     1. Uma frase falada dizendo se dá para sair e quanto tempo sobra na cidade. Ex.: "Dá sim! Você fica umas 8 horas na cidade."
