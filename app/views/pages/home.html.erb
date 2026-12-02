@@ -33,15 +33,36 @@
       </h1>
 
       <p class="home-sub">
-        Conta onde é a escala e a que horas você chega e sai.
-        A gente te diz se dá pra dar uma volta e o que ver.
+        Escreva o aeroporto e os horários dos seus voos.
+        O PitStop diz se dá para sair e o que fazer.
       </p>
+
+      <% if user_signed_in? %>
+        <%= link_to "Nova escala", new_chat_path, class: "btn-ambar home-nova" %>
+      <% end %>
     </div>
 
     <% if user_signed_in? %>
       <div class="home-conta">
-        <h2>Você já entrou</h2>
-        <%= link_to "Nova escala", new_chat_path, class: "btn-ambar text-center text-decoration-none" %>
+        <% if @chats.any? %>
+          <h2>Suas últimas escalas</h2>
+
+          <div class="home-escalas">
+            <% @chats.each do |chat| %>
+              <% status = status_escala(chat.layover) %>
+              <%= link_to chat_path(chat), class: "home-escala" do %>
+                <span class="cod"><%= chat.layover&.airport || "—" %></span>
+                <span><%= [chat.title, data_curta(chat.created_at)].compact.join(" · ") %></span>
+                <span class="st <%= status[:classe] %>"><%= status[:texto] %></span>
+              <% end %>
+            <% end %>
+          </div>
+
+          <%= link_to "Ver todas", chats_path, class: "home-link" %>
+        <% else %>
+          <h2>Você ainda não tem escalas salvas</h2>
+          <p class="home-vazio">Clique em Nova escala e escreva o aeroporto, a hora que você chega e a hora que sai.</p>
+        <% end %>
       </div>
     <% else %>
       <div class="home-conta">

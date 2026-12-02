@@ -172,6 +172,41 @@
   &:hover { color: $letra; }
 }
 
+// ── Quem já entrou: botão e últimas escalas ──
+.home-nova {
+  display: inline-block;
+  width: auto;
+  padding: 14px 34px;
+  text-decoration: none;
+}
+
+.home-escalas { margin-top: 12px; }
+
+.home-escala {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  padding: 11px 0;
+  border-bottom: 1px solid $painel-borda;
+  font: 500 17px/1.3 $headers-font;
+  color: $letra;
+  text-decoration: none;
+
+  &:hover { color: $ambar; }
+
+  .cod {
+    font-size: 20px;
+    font-weight: 600;
+    color: $ambar;
+  }
+
+  .st { grid-column: 2; }
+}
+
+.home-vazio {
+  margin: 12px 0 0;
+  color: $cinza-claro;
+}
+
 // ── Celular ──
 @media (max-width: 720px) {
   .home {
