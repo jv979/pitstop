@@ -41,6 +41,21 @@ class Chat < ApplicationRecord
     - Se ele fizer uma pergunta, responda só a pergunta.
   PROMPT
 
+  QUADRO_PROMPT = <<~PROMPT
+    Leia a conversa sobre uma conexão e devolva só um JSON, sem nenhum texto antes ou depois, com estas chaves:
+    - title: nome da cidade, em português
+    - airport: código de 3 letras do aeroporto. Se a conversa só diz a cidade, use o aeroporto internacional dela (Amsterdã é AMS). Use null só se o assistente ainda estiver perguntando qual é o aeroporto
+    - arrival: hora que o voo chega
+    - departure: hora que o próximo voo sai
+    - city_arrival: hora de chegada no centro da cidade
+    - city_departure: hora de sair da cidade
+    - recommendations: resumo das sugestões em uma frase
+
+    Use os horários mais recentes da conversa, no formato "HH:MM".
+    Use null nos horários que a conversa ainda não disser.
+    Se a pessoa for ficar no aeroporto, city_arrival e city_departure são null.
+  PROMPT
+
   belongs_to :user
 
   has_many :messages, dependent: :destroy
@@ -57,6 +72,39 @@ class Chat < ApplicationRecord
     end
 
     response = ruby_llm_chat.complete
-    messages.create(role: "assistant", content: response.content)
+    assistant_message = messages.create(role: "assistant", content: response.content)
+    atualizar_quadro
+    assistant_message
+  end
+
+  private
+
+  # A IA devolve os horários da conversa em JSON e o Ruby calcula os tempos do quadro
+  def atualizar_quadro
+    conversa = messages.order(:created_at).map { |message| "#{message.role}: #{message.content}" }.join("\n\n")
+    response = RubyLLM.chat.with_instructions(QUADRO_PROMPT).ask(conversa)
+    dados = JSON.parse(response.content)
+
+    # Ainda falta informação: o quadro continua aguardando
+    return if dados["airport"].blank? || dados["arrival"].blank? || dados["departure"].blank?
+
+    update(title: dados["title"])
+    quadro = layover || build_layover
+    quadro.update(
+      airport: dados["airport"],
+      layover_minutes: minutos_entre(dados["arrival"], dados["departure"]),
+      itinerary_minutes: minutos_entre(dados["city_arrival"], dados["city_departure"]),
+      recommendations: dados["recommendations"]
+    )
+  rescue StandardError => e
+    # Se o quadro falhar, a resposta da conversa continua valendo
+    Rails.logger.error("Quadro não atualizado: #{e.message}")
+  end
+
+  # "22:00" e "07:00" => 540 (o % 1440 resolve a virada da meia-noite)
+  def minutos_entre(inicio, fim)
+    return 0 if inicio.blank? || fim.blank?
+
+    ((Time.parse(fim) - Time.parse(inicio)) / 60).to_i % 1440
   end
 end

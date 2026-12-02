@@ -10,7 +10,7 @@
     <div class="painel escalas">
       <div class="cab">
         <span>Aerop.</span>
-        <span>Criada em</span>
+        <span>Escala</span>
         <span class="t1">Entre voos</span>
         <span class="t2">Roteiro</span>
         <span class="st">Status</span>
@@ -21,7 +21,7 @@
         <% status = status_escala(layover) %>
         <%= link_to chat_path(chat), class: "item" do %>
           <span class="cod"><%= layover&.airport || "—" %></span>
-          <span class="data"><%= data_curta(chat.created_at) %></span>
+          <span class="data"><%= [chat.title, data_curta(chat.created_at)].compact.join(" · ") %></span>
           <span class="t1 num"><%= horas(layover&.layover_minutes) %></span>
           <span class="t2 num"><%= horas(layover&.itinerary_minutes) %></span>
           <span class="st <%= status[:classe] %>"><%= status[:texto] %></span>

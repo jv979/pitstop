@@ -1,3 +1,7 @@
+<%= turbo_stream.update "quadro" do %>
+  <%= render "chats/quadro", chat: @chat, layover: @chat.layover %>
+<% end %>
+
 <%= turbo_stream.append "messages" do %>
   <%= render "messages/message", message: @message %>
   <%= render "messages/message", message: @assistant_message %>
