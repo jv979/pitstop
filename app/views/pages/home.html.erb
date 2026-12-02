@@ -52,7 +52,7 @@
               <% status = status_escala(chat.layover) %>
               <%= link_to chat_path(chat), class: "home-escala" do %>
                 <span class="cod"><%= chat.layover&.airport || "—" %></span>
-                <span><%= [chat.title, data_curta(chat.created_at)].compact.join(" · ") %></span>
+                <span><%= [chat.title, data_curta(chat.data_da_escala)].compact.join(" · ") %></span>
                 <span class="st <%= status[:classe] %>"><%= status[:texto] %></span>
               <% end %>
             <% end %>

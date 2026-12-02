@@ -11,7 +11,7 @@
 
   <div class="quadro-nome">
     <% if chat.title.present? %>
-      <span class="quadro-cidade"><%= chat.title %></span>
+      <span class="quadro-cidade"><%= chat.title %> · <%= data_curta(chat.data_da_escala) %></span>
     <% end %>
     <span class="quadro-status <%= status[:classe] %>"><%= status[:texto] %></span>
   </div>
