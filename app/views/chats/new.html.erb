@@ -1,22 +1,32 @@
-<div class="miolo">
+<div class="miolo miolo-chat">
   <%= link_to "← Minhas escalas", chats_path, class: "voltar" %>
 
-  <div class="titulo-pg">
-    <h1>Nova escala</h1>
+  <div class="chat-colunas">
+    <div id="quadro">
+      <%= render "chats/quadro", chat: Chat.new, layover: nil %>
+    </div>
+
+    <div class="folha">
+      <div class="titulo-pg">
+        <h1>Nova escala</h1>
+      </div>
+
+      <p class="vazio">Escreva o <b>aeroporto</b>, a <b>hora que você chega</b> e a <b>hora que sai</b>.</p>
+
+      <%= form_with model: @message, url: chats_path,
+                    data: { controller: "espera",
+                            action: "turbo:submit-start->espera#call turbo:submit-end->espera#call" } do |f| %>
+        <% if @message.errors.any? %>
+          <p class="text-danger">Escreva a sua escala antes de enviar.</p>
+        <% end %>
+
+        <div class="escrever">
+          <%= f.text_area :content, rows: 2, required: true, class: "form-control", "aria-label": "Sua escala",
+                placeholder: "Ex.: Amsterdã, chego 08:10 e saio 17:25", data: { action: "keydown.enter->espera#enviar" } %>
+          <%= f.submit "Enviar", class: "btn btn-primary", data: { espera_target: "botao" } %>
+        </div>
+        <p class="d-none mt-2 mb-0" data-espera-target="aviso">Carregando...</p>
+      <% end %>
+    </div>
   </div>
-
-  <p class="vazio">Escreva o <b>aeroporto</b>, a <b>hora que você chega</b> e a <b>hora que sai</b>.</p>
-
-  <%= form_with model: @message, url: chats_path,
-                data: { controller: "espera",
-                        action: "turbo:submit-start->espera#call turbo:submit-end->espera#call" } do |f| %>
-    <% if @message.errors.any? %>
-      <p class="text-danger">Escreva a sua escala antes de enviar.</p>
-    <% end %>
-
-    <%= f.text_area :content, rows: 4, required: true, class: "form-control mb-3",
-          placeholder: "Ex.: escala em Amsterdã (Schiphol), chego 08:10 e saio 17:25" %>
-    <%= f.submit "Enviar", class: "btn btn-primary" %>
-    <span class="d-none ms-3" data-espera-target="aviso">Carregando...</span>
-  <% end %>
 </div>
