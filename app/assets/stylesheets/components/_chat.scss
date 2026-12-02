@@ -1,0 +1,169 @@
+// Página da escala: quadro ao lado, conversa na folha branca
+
+.miolo-chat { max-width: 1060px; }
+
+.chat-colunas {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+// ── quadro ──
+#quadro {
+  position: sticky;
+  top: 20px;
+}
+
+.quadro {
+  padding: 22px;
+
+  .flap { --t: 54px; }
+  .trilho { margin-top: 10px; height: 6px; }
+}
+
+.quadro-nome {
+  display: flex;
+  flex-direction: column;
+  margin: 14px 0 16px;
+  text-transform: uppercase;
+}
+
+.quadro-cidade {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.quadro-status {
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+.quadro-tempos { border-top: 1px solid $painel-borda; }
+
+// ── conversa ──
+.folha {
+  background: #fff;
+  border: 1px solid $linha;
+  padding: 24px;
+}
+
+.conversa {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.msg {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  p:last-child { margin-bottom: 0; }
+
+  // títulos que a IA às vezes escreve
+  h1, h2, h3, h4 {
+    font-size: 20px;
+    margin: 16px 0 8px;
+  }
+
+  &.eu {
+    align-self: flex-end;
+    max-width: 80%;
+    background: $terminal;
+    padding: 10px 14px;
+  }
+
+  &.ia { width: 100%; }
+
+  // ── roteiro: tabela de horários, a última linha é a volta ──
+  table {
+    width: 100%;
+    margin: 16px 0;
+  }
+
+  thead { display: none; }
+
+  td {
+    padding: 10px 12px;
+    border-top: 1px solid $linha;
+    vertical-align: top;
+  }
+
+  td:first-child {
+    width: 80px;
+    font: 600 21px/1.15 $headers-font;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tr:last-child td {
+    background: $painel;
+    color: $letra;
+  }
+
+  tr:last-child td:first-child { color: $ambar; }
+}
+
+.quem {
+  display: block;
+  margin-bottom: 3px;
+  font: 600 13px $headers-font;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: $tinta-2;
+}
+
+// ── campo de mensagem ──
+.escrever {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid $linha;
+
+  &:focus-within {
+    border-color: $tinta;
+    box-shadow: 0 0 0 1px $tinta;
+  }
+
+  // o Rails põe essa div em volta do campo quando a validação falha
+  .field_with_errors { flex: 1; }
+
+  .form-control {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    resize: none;
+  }
+
+  .btn {
+    color: $ambar;
+    font: 600 18px $headers-font;
+  }
+}
+
+// ── celular ──
+@media (max-width: 720px) {
+  .chat-colunas { grid-template-columns: minmax(0, 1fr); }
+
+  #quadro { position: static; }
+
+  .quadro {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+    padding: 16px;
+
+    .flap { --t: 34px; }
+  }
+
+  .quadro-nome { margin: 0; }
+
+  .quadro-tempos {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+  }
+
+  .folha { padding: 16px; }
+}

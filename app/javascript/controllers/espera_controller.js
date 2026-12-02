@@ -2,10 +2,18 @@ import { Controller } from "@hotwired/stimulus"
 
 // Connects to data-controller="espera"
 export default class extends Controller {
-  static targets = ["aviso"]
+  static targets = ["aviso", "botao"]
 
   // Mostra o aviso quando o formulário é enviado e esconde quando a resposta chega
   call() {
     this.avisoTarget.classList.toggle("d-none")
+  }
+
+  // Enter envia, Shift+Enter pula linha (isComposing: a pessoa ainda está montando um acento)
+  enviar(event) {
+    if (event.shiftKey || event.isComposing) return
+
+    event.preventDefault()
+    this.botaoTarget.click()
   }
 }

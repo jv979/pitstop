@@ -1,17 +1,21 @@
-<div class="miolo">
+<div class="miolo miolo-chat">
   <%= link_to "← Minhas escalas", chats_path, class: "voltar" %>
 
-  <div id="quadro">
-    <%= render "chats/quadro", chat: @chat, layover: @layover %>
-  </div>
+  <div class="chat-colunas">
+    <div id="quadro">
+      <%= render "chats/quadro", chat: @chat, layover: @layover %>
+    </div>
 
-  <div class="conversa" id="messages">
-    <% @messages.each do |message| %>
-      <%= render "messages/message", message: message %>
-    <% end %>
-  </div>
+    <div class="folha">
+      <div class="conversa" id="messages">
+        <% @messages.each do |message| %>
+          <%= render "messages/message", message: message %>
+        <% end %>
+      </div>
 
-  <div id="nova-mensagem" class="mt-4">
-    <%= render "messages/form", chat: @chat, message: @message %>
+      <div id="nova-mensagem" class="mt-4">
+        <%= render "messages/form", chat: @chat, message: @message %>
+      </div>
+    </div>
   </div>
 </div>
