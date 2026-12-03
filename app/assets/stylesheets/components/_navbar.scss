@@ -44,6 +44,22 @@
   }
 }
 
+// "Nova escala" fica no fim da navbar; no celular, ao lado do menu
+.navbar-lewagon .nav-nova {
+  margin: 0 12px 0 auto;
+}
+
+@media (min-width: 576px) {
+  .navbar-lewagon .nav-nova {
+    order: 1;
+    margin: 0 8px 0 12px;
+  }
+
+  .navbar-lewagon .navbar-collapse {
+    margin-left: auto;
+  }
+}
+
 .navbar-lewagon .nav-link.active {
   box-shadow: inset 0 -2px 0 $ambar;
 }
