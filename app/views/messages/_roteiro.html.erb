@@ -12,6 +12,12 @@
   Data from <%= link_to "OpenStreetMap", "https://www.openstreetmap.org/copyright", target: "_blank", rel: "noopener" %>
 </p>
 
+<%= form_with model: [message.chat, Message.new], class: "mala" do |f| %>
+  <%= f.hidden_field :content, value: "Onde deixo a mala?" %>
+  <span><i class="fa-solid fa-suitcase-rolling"></i> Vai sair com mala?</span>
+  <%= f.button "Ver onde deixar" %>
+<% end %>
+
 <ol class="paradas" style="--paradas: <%= [stops.size, 3].max %>">
   <% stops.each do |stop| %>
     <li>
