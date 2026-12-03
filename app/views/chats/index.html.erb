@@ -1,7 +1,9 @@
 <div class="miolo">
   <div class="titulo-pg">
     <h1>Minhas escalas</h1>
-    <%= link_to "Nova escala", new_chat_path, class: "btn btn-primary" %>
+    <%= link_to new_chat_path, class: "btn btn-primary btn-mais", "aria-label": "Nova escala" do %>
+      <i class="fa-solid fa-plus"></i>
+    <% end %>
   </div>
 
   <% if @chats.empty? %>
