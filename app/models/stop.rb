@@ -16,8 +16,10 @@ class Stop < ApplicationRecord
     posicao = nil if longe?(posicao, aeroporto)
 
     self.latitude, self.longitude = posicao
+    usadas = message.stops.filter_map(&:photo_page)
     foto = lugar&.dig(:foto)
-    foto ||= WikipediaService.new.foto_perto(nome_no_mapa, chat.title, posicao) if posicao
+    foto = nil if foto && usadas.include?(foto[:photo_page])
+    foto ||= WikipediaService.new.foto_de(nome_no_mapa, chat.title, posicao, aeroporto, usadas)
     assign_attributes(foto) if foto
     self
   end

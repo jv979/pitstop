@@ -27,22 +27,44 @@ class WikipediaService
     end
   end
 
-  # Procura pelo nome a primeira página com foto que seja mesmo do lugar
-  def foto_perto(nome, cidade, posicao)
-    dados = buscar("pt.wikipedia.org", generator: "search", gsrsearch: "#{nome} #{cidade}", gsrlimit: 5,
-                                       prop: "pageimages|coordinates", piprop: "name", pilimit: 5, colimit: 5)
-    paginas = (dados || {}).fetch("pages", []).sort_by { |pagina| pagina["index"] }
-    pagina = paginas.find do |candidata|
-      foto?(candidata["pageimage"]) &&
-        (candidata["coordinates"] ? perto?(candidata, nome, posicao) : mesmo_nome?(candidata, nome, cidade))
-    end
-    buscar_fotos([pagina["pageimage"]]).values.first if pagina
-  rescue StandardError => e
-    Rails.logger.error("Foto não encontrada: #{e.message}")
-    nil
+  # Procura uma foto do lugar, depois da região e, se não achar, de uma atração por perto. Não repete as já usadas
+  def foto_de(nome, cidade, posicao, aeroporto, usadas)
+    foto = foto_do_lugar(nome, cidade, posicao, usadas) || foto_por_perto(nome, posicao, 2, usadas) if posicao
+    foto ||= foto_por_perto("tourist attraction", posicao, 5, usadas) if posicao
+    foto ||= foto_por_perto("tourist attraction", aeroporto, 40, usadas) if aeroporto
+    foto
   end
 
   private
+
+  def foto_do_lugar(nome, cidade, posicao, usadas)
+    paginas = pesquisar("pt.wikipedia.org", "#{nome} #{cidade}").select do |pagina|
+      pagina["coordinates"] ? perto?(pagina, nome, posicao) : mesmo_nome?(pagina, nome, cidade)
+    end
+    escolher(paginas, usadas)
+  end
+
+  # Páginas que falam do assunto e ficam a até tantos km da posição
+  def foto_por_perto(assunto, posicao, distancia, usadas)
+    paginas = pesquisar("en.wikipedia.org", "nearcoord:#{distancia}km,#{posicao.join(',')} #{assunto}")
+    escolher(paginas.reject { |pagina| pagina["title"].match?(/station|metro/i) }, usadas)
+  end
+
+  def pesquisar(site, texto)
+    dados = buscar(site, generator: "search", gsrsearch: texto, gsrlimit: 10,
+                         prop: "pageimages|coordinates", piprop: "name", pilimit: 10, colimit: 10)
+    (dados || {}).fetch("pages", []).sort_by { |pagina| pagina["index"] }
+  rescue StandardError => e
+    Rails.logger.error("Foto não encontrada: #{e.message}")
+    []
+  end
+
+  # A primeira foto que ainda não está no roteiro
+  def escolher(paginas, usadas)
+    arquivos = paginas.filter_map { |pagina| pagina["pageimage"] }
+    fotos = buscar_fotos(arquivos)
+    arquivos.filter_map { |arquivo| fotos[arquivo.tr("_", " ")] }.find { |foto| usadas.exclude?(foto[:photo_page]) }
+  end
 
   def buscar(site, parametros)
     query = parametros.merge(action: "query", format: "json", formatversion: 2).to_query
