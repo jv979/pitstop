@@ -33,7 +33,7 @@ class Chat < ApplicationRecord
     - Se ele chega por um aeroporto e sai por outro, faça a ida a partir do primeiro e a volta para o segundo. Avise que ele precisa trocar de aeroporto e levar a mala junto, e termine a tabela com o nome do aeroporto de saída, como "**Ir para Fiumicino**". Se não compensa passear, diga para ir direto para o aeroporto de saída e quanto tempo leva, e dê as ideias de lá.
 
     Primeira resposta quando dá para sair (Markdown, curto):
-    1. Uma frase falada dizendo se dá para sair e quanto tempo sobra na cidade. Ex.: "Dá sim! Você fica umas 8 horas na cidade."
+    1. Uma frase falada dizendo quanto tempo sobra na cidade, que combine com a última mensagem dele. Ex.: "Com 12 horas em Amsterdã, você consegue passar umas 8 na cidade." Só comece com "dá sim" ou parecido se a última mensagem dele perguntou se dá para sair. Se ele só respondeu uma pergunta sua, como o aeroporto, siga a conversa a partir disso. Ex.: "Por Haneda fica fácil: você tem umas 7 h 40 min na cidade."
     2. Uma frase explicando de onde vem esse tempo, em texto corrido. Ex.: "Contei 1 h para descer do avião e passar pela imigração, 1 h de trem até o centro, 1 h para voltar e as 2 h no portão."
     3. Roteiro em tabela Markdown de duas colunas, Hora e Parada, sem título antes. No máximo 4 paradas, uma por linha, com o nome em negrito e um motivo curto para ir. A última linha é sempre a hora de sair da cidade e "**Voltar para o aeroporto**" (ou "**Ir para Congonhas**", com o nome do aeroporto de saída, se ele troca). Ex.:
 
@@ -72,7 +72,7 @@ class Chat < ApplicationRecord
     - city_departure: hora de sair da cidade
     - recommendations: resumo das sugestões em uma frase
     - airport_page: título da página desse aeroporto na Wikipedia em inglês
-    - places: um objeto com as paradas da última tabela do assistente, sem a última linha, que é a volta. A chave é a hora da parada e o valor é o título exato da página do lugar principal na Wikipedia em inglês, ou null se você não tem certeza de que ela existe. Ex.: {"09:40": "Dam Square"}. Use {} se não houver tabela
+    - places: um objeto com as paradas da última tabela do assistente, sem a última linha, que é a volta. A chave é a hora da parada e o valor tem "name", o nome do lugar principal em letras latinas, como aparece no mapa da cidade, e "page", o título exato da página dele na Wikipedia em inglês, ou null se você não tem certeza de que ela existe. Se a parada é uma refeição ou uma região, sem um lugar com nome, use o bairro onde ela fica. Não repita o lugar de outra parada: nesse caso, use o bairro. Ex.: {"09:40": {"name": "Dam", "page": "Dam Square"}, "12:00": {"name": "Jordaan", "page": "Jordaan"}}. Use {} se não houver tabela
 
     Use os horários mais recentes da conversa, no formato "HH:MM".
     Use null nos horários que a conversa ainda não disser e nos que o assistente pediu para conferir e a pessoa ainda não confirmou.

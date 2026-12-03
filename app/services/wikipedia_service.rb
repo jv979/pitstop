@@ -27,23 +27,44 @@ class WikipediaService
     end
   end
 
-  # Procura pelo nome. A página precisa ter foto, uma palavra do nome no título e ficar a menos de 2 km
-  def foto_perto(nome, cidade, posicao)
-    dados = buscar("pt.wikipedia.org", generator: "search", gsrsearch: "#{nome} #{cidade}", gsrlimit: 5,
-                                       prop: "pageimages|coordinates", piprop: "name", pilimit: 5, colimit: 5)
-    paginas = (dados || {}).fetch("pages", []).sort_by { |pagina| pagina["index"] }
-    pagina = paginas.find do |candidata|
-      coordenada = candidata["coordinates"]&.first
-      foto?(candidata["pageimage"]) && coordenada && palavras(nome).intersect?(palavras(candidata["title"])) &&
-        Geocoder::Calculations.distance_between([coordenada["lat"], coordenada["lon"]], posicao) < 2
-    end
-    buscar_fotos([pagina["pageimage"]]).values.first if pagina
-  rescue StandardError => e
-    Rails.logger.error("Foto não encontrada: #{e.message}")
-    nil
+  # Procura uma foto do lugar, depois da região e, se não achar, de uma atração por perto. Não repete as já usadas
+  def foto_de(nome, cidade, posicao, aeroporto, usadas)
+    foto = foto_do_lugar(nome, cidade, posicao, usadas) || foto_por_perto(nome, posicao, 2, usadas) if posicao
+    foto ||= foto_por_perto("tourist attraction", posicao, 5, usadas) if posicao
+    foto ||= foto_por_perto("tourist attraction", aeroporto, 40, usadas) if aeroporto
+    foto
   end
 
   private
+
+  def foto_do_lugar(nome, cidade, posicao, usadas)
+    paginas = pesquisar("pt.wikipedia.org", "#{nome} #{cidade}").select do |pagina|
+      pagina["coordinates"] ? perto?(pagina, nome, posicao) : mesmo_nome?(pagina, nome, cidade)
+    end
+    escolher(paginas, usadas)
+  end
+
+  # Páginas que falam do assunto e ficam a até tantos km da posição
+  def foto_por_perto(assunto, posicao, distancia, usadas)
+    paginas = pesquisar("en.wikipedia.org", "nearcoord:#{distancia}km,#{posicao.join(',')} #{assunto}")
+    escolher(paginas.reject { |pagina| pagina["title"].match?(/station|metro/i) }, usadas)
+  end
+
+  def pesquisar(site, texto)
+    dados = buscar(site, generator: "search", gsrsearch: texto, gsrlimit: 10,
+                         prop: "pageimages|coordinates", piprop: "name", pilimit: 10, colimit: 10)
+    (dados || {}).fetch("pages", []).sort_by { |pagina| pagina["index"] }
+  rescue StandardError => e
+    Rails.logger.error("Foto não encontrada: #{e.message}")
+    []
+  end
+
+  # A primeira foto que ainda não está no roteiro
+  def escolher(paginas, usadas)
+    arquivos = paginas.filter_map { |pagina| pagina["pageimage"] }
+    fotos = buscar_fotos(arquivos)
+    arquivos.filter_map { |arquivo| fotos[arquivo.tr("_", " ")] }.find { |foto| usadas.exclude?(foto[:photo_page]) }
+  end
 
   def buscar(site, parametros)
     query = parametros.merge(action: "query", format: "json", formatversion: 2).to_query
@@ -63,13 +84,29 @@ class WikipediaService
     titulo
   end
 
+  # Página com posição: a menos de 2 km e com uma palavra do nome no título
+  def perto?(pagina, nome, posicao)
+    coordenada = pagina["coordinates"].first
+    palavras(nome).intersect?(palavras(pagina["title"])) &&
+      Geocoder::Calculations.distance_between([coordenada["lat"], coordenada["lon"]], posicao) < 2
+  end
+
+  # Página sem posição: "Bela Vista (bairro de São Paulo)", ou o nome exato no primeiro resultado
+  def mesmo_nome?(pagina, nome, cidade)
+    titulo, detalhe = pagina["title"].split(" (", 2)
+    return false unless titulo.parameterize == nome.parameterize
+
+    detalhe ? detalhe.parameterize.include?(cidade.parameterize) : pagina["index"] == 1
+  end
+
   # "Praça do Comércio" => ["praca", "comercio"]
   def palavras(texto)
     texto.parameterize.split("-").select { |palavra| palavra.size > 3 }
   end
 
+  # Só JPG: na Wikipedia, PNG e SVG costumam ser mapa, desenho ou logo
   def foto?(arquivo)
-    arquivo.to_s.match?(/\.(jpe?g|png)\z/i) && !arquivo.match?(NAO_E_FOTO)
+    arquivo.to_s.match?(/\.jpe?g\z/i) && !arquivo.match?(NAO_E_FOTO)
   end
 
   # Só fotos do Wikimedia Commons, que podem ser usadas com crédito
