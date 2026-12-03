@@ -26,9 +26,22 @@
     transform: translateY(-50%);
   }
 
-  .ponto.esquerda b {
+  .ponto[data-lado="esquerda"] b {
     left: auto;
     right: 20px;
+  }
+
+  .ponto[data-lado="cima"] b,
+  .ponto[data-lado="baixo"] b {
+    top: auto;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .ponto[data-lado="baixo"] b {
+    top: 18px;
+    bottom: auto;
   }
 
   .ponto span { color: $letra; }
