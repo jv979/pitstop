@@ -1,3 +1,5 @@
+<%= turbo_stream_from @chat %>
+
 <div class="miolo miolo-chat">
   <%= link_to "← Minhas escalas", chats_path, class: "voltar" %>
 
@@ -11,7 +13,8 @@
             form: { data: { turbo_confirm: "Excluir esta escala? A conversa também será apagada." } } %>
     </div>
 
-    <div class="folha">
+    <div class="folha" data-controller="rolagem"
+         data-action="scroll@window->rolagem#olhar turbo:submit-start->rolagem#acompanhar">
       <div class="conversa" id="messages">
         <% @messages.each do |message| %>
           <%= render "messages/message", message: message %>

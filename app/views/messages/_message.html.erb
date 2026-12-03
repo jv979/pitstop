@@ -1,8 +1,10 @@
-<div class="msg <%= message.role == "user" ? "eu" : "ia" %>">
+<div class="msg <%= message.role == "user" ? "eu" : "ia" %>" id="<%= dom_id(message) %>">
   <span class="quem"><%= message.role == "user" ? "Você" : "PitStop" %></span>
   <% if message.role == "user" %>
     <%= simple_format(message.content) %>
-  <% else %>
+  <% elsif message.content.present? %>
     <%= raw(render_markdown(message.content)) %>
+  <% else %>
+    <div class="pensando" role="img" aria-label="Pensando"><i></i><i></i><i></i></div>
   <% end %>
 </div>
