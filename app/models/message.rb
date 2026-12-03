@@ -31,16 +31,17 @@ class Message < ApplicationRecord
   end
 
   # Busca a posição e a foto das paradas. Se algo falhar, fica a tabela
-  def montar_mapa(paginas, pagina_do_aeroporto)
+  def montar_mapa(lugares, pagina_do_aeroporto)
     paradas = linhas_do_roteiro[0...-1] # a última linha é a volta
-    return if paradas.blank? || paginas.blank?
+    return if paradas.blank? || lugares.blank?
 
-    lugares = buscar_lugares(paginas.values + [pagina_do_aeroporto])
-    chat.layover.salvar_posicao(lugares[pagina_do_aeroporto])
+    paginas = buscar_paginas(lugares.values.pluck("page") + [pagina_do_aeroporto])
+    chat.layover.salvar_posicao(paginas[pagina_do_aeroporto])
 
     novas = paradas.map do |hora, texto|
+      lugar = lugares[hora] || {}
       stops.build(time: hora, name: texto[/\*\*(.+?)\*\*/, 1] || texto, description: texto[/\*\*:?\s*([^*]+)\z/, 1])
-           .preencher(lugares[paginas[hora]], chat)
+           .preencher(paginas[lugar["page"]], lugar["name"], chat)
     end
     return stops.reset if novas.none?(&:latitude)
 
@@ -61,12 +62,12 @@ class Message < ApplicationRecord
   private
 
   # A Wikipedia recusa muitas consultas seguidas: mostra a tabela, espera o que ela pedir e tenta mais uma vez
-  def buscar_lugares(paginas)
-    WikipediaService.new(paginas).call
+  def buscar_paginas(titulos)
+    WikipediaService.new(titulos).call
   rescue OpenURI::HTTPError => e
     mostrar_roteiro
     sleep e.io.meta["retry-after"].to_i.clamp(5, 60)
-    WikipediaService.new(paginas).call
+    WikipediaService.new(titulos).call
   end
 
   # Mensagem nova entra na conversa de quem está com a escala aberta

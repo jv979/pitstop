@@ -27,15 +27,14 @@ class WikipediaService
     end
   end
 
-  # Procura pelo nome. A página precisa ter foto, uma palavra do nome no título e ficar a menos de 2 km
+  # Procura pelo nome a primeira página com foto que seja mesmo do lugar
   def foto_perto(nome, cidade, posicao)
     dados = buscar("pt.wikipedia.org", generator: "search", gsrsearch: "#{nome} #{cidade}", gsrlimit: 5,
                                        prop: "pageimages|coordinates", piprop: "name", pilimit: 5, colimit: 5)
     paginas = (dados || {}).fetch("pages", []).sort_by { |pagina| pagina["index"] }
     pagina = paginas.find do |candidata|
-      coordenada = candidata["coordinates"]&.first
-      foto?(candidata["pageimage"]) && coordenada && palavras(nome).intersect?(palavras(candidata["title"])) &&
-        Geocoder::Calculations.distance_between([coordenada["lat"], coordenada["lon"]], posicao) < 2
+      foto?(candidata["pageimage"]) &&
+        (candidata["coordinates"] ? perto?(candidata, nome, posicao) : mesmo_nome?(candidata, nome, cidade))
     end
     buscar_fotos([pagina["pageimage"]]).values.first if pagina
   rescue StandardError => e
@@ -63,13 +62,29 @@ class WikipediaService
     titulo
   end
 
+  # Página com posição: a menos de 2 km e com uma palavra do nome no título
+  def perto?(pagina, nome, posicao)
+    coordenada = pagina["coordinates"].first
+    palavras(nome).intersect?(palavras(pagina["title"])) &&
+      Geocoder::Calculations.distance_between([coordenada["lat"], coordenada["lon"]], posicao) < 2
+  end
+
+  # Página sem posição: "Bela Vista (bairro de São Paulo)", ou o nome exato no primeiro resultado
+  def mesmo_nome?(pagina, nome, cidade)
+    titulo, detalhe = pagina["title"].split(" (", 2)
+    return false unless titulo.parameterize == nome.parameterize
+
+    detalhe ? detalhe.parameterize.include?(cidade.parameterize) : pagina["index"] == 1
+  end
+
   # "Praça do Comércio" => ["praca", "comercio"]
   def palavras(texto)
     texto.parameterize.split("-").select { |palavra| palavra.size > 3 }
   end
 
+  # Só JPG: na Wikipedia, PNG e SVG costumam ser mapa, desenho ou logo
   def foto?(arquivo)
-    arquivo.to_s.match?(/\.(jpe?g|png)\z/i) && !arquivo.match?(NAO_E_FOTO)
+    arquivo.to_s.match?(/\.jpe?g\z/i) && !arquivo.match?(NAO_E_FOTO)
   end
 
   # Só fotos do Wikimedia Commons, que podem ser usadas com crédito
