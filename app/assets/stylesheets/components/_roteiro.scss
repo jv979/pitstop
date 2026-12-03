@@ -84,6 +84,27 @@
   color: $tinta-2;
 }
 
+// "Vai sair com mala?": antes do passeio, porque a mala se resolve antes de sair
+.mala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 1px solid $linha;
+  font-size: 15px;
+
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $tinta;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+}
+
 // o lugar do mapa enquanto ele não chega
 .mapa-vazio {
   display: grid;
@@ -92,8 +113,8 @@
 
 // quando a resposta acaba de chegar: mapa, linha do tempo e volta, nessa ordem
 .ao-vivo {
-  .paradas, .volta, .creditos { animation: surgir .5s both; }
-  .paradas { animation-delay: 1s; }
+  .mala, .paradas, .volta, .creditos { animation: surgir .5s both; }
+  .mala, .paradas { animation-delay: 1s; }
   .volta { animation-delay: 1.8s; }
   .creditos { animation-delay: 2.2s; }
 }
@@ -103,7 +124,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ao-vivo .paradas, .ao-vivo .volta, .ao-vivo .creditos { animation: none; }
+  .ao-vivo .mala, .ao-vivo .paradas, .ao-vivo .volta, .ao-vivo .creditos { animation: none; }
 }
 
 // ── linha do tempo ──

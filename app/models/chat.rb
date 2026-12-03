@@ -83,8 +83,13 @@ class Chat < ApplicationRecord
   has_many :messages, dependent: :destroy
   has_one :layover, dependent: :destroy
 
+  # "Onde deixo a mala?", "tem guarda-volumes?", "lockers"
+  PERGUNTA_DA_MALA = /\b(malas?|bagage(m|ns)|guarda[- ]volumes?|lockers?)\b/i
+
   # Manda a conversa inteira para a IA e mostra a resposta aos poucos
   def responder(assistant_message)
+    return responder_mala(assistant_message) if pergunta_da_mala?
+
     assistant_message.etapa = "montando"
     ruby_llm_chat = nova_conversa_ia
     ruby_llm_chat.with_instructions("#{SYSTEM_PROMPT}\nHoje é #{data_com_dia(Date.current)}.")
@@ -128,6 +133,25 @@ class Chat < ApplicationRecord
   end
 
   private
+
+  # Só quando já se sabe o aeroporto e a mensagem não traz horário: "saio às 18h e estou com mala" muda o roteiro
+  def pergunta_da_mala?
+    pergunta = messages.where(role: "user").order(:created_at).last.content.to_s
+    layover&.airport.present? && pergunta.match?(PERGUNTA_DA_MALA) && !pergunta.match?(/\d/)
+  end
+
+  # A pergunta da mala vai direto para a busca na web, sem passar pela conversa com a IA
+  def responder_mala(assistant_message)
+    resposta = GuardaVolumesService.new("#{layover.airport}, #{title}").call
+    assistant_message.update(content: resposta)
+    assistant_message.broadcast_replace_to_chat
+    broadcast_botao
+  rescue StandardError => e
+    Rails.logger.error("Guarda-volumes não encontrado: #{e.message}")
+    assistant_message.update(content: "Não consegui pesquisar agora. Tente de novo em instantes.")
+    assistant_message.broadcast_replace_to_chat
+    broadcast_botao
+  end
 
   # Libera o botão Enviar quando a resposta termina
   def broadcast_botao
