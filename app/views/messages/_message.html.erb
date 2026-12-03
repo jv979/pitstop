@@ -1,10 +1,15 @@
-<div class="msg <%= message.role == "user" ? "eu" : "ia" %>" id="<%= dom_id(message) %>">
+<div class="msg <%= message.role == "user" ? "eu" : "ia" %> <%= message.etapa %>" id="<%= dom_id(message) %>">
   <span class="quem"><%= message.role == "user" ? "Você" : "PitStop" %></span>
   <% if message.role == "user" %>
     <%= simple_format(message.content) %>
   <% elsif message.stops.any? %>
     <%= raw(render_markdown(message.texto_sem_tabela)) %>
     <%= render "messages/roteiro", message: message, stops: message.stops %>
+  <% elsif message.etapa == "montando" && message.content.include?("\n|") %>
+    <%= raw(render_markdown(message.texto_sem_tabela)) %>
+    <div class="mapa mapa-vazio">
+      <div class="pensando" role="img" aria-label="Montando o mapa"><i></i><i></i><i></i></div>
+    </div>
   <% elsif message.content.present? %>
     <%= raw(render_markdown(message.content)) %>
   <% else %>

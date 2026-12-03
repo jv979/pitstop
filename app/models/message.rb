@@ -9,6 +9,10 @@ class Message < ApplicationRecord
   validates :content, presence: { message: "Escreva uma mensagem antes de enviar." }, if: -> { role == "user" }
   validate :user_message_limit, on: :create, if: -> { role == "user" }
 
+  # Só enquanto a resposta chega: "montando" (o mapa ainda vem) e depois "ao-vivo" (aparece em ordem).
+  # Não vai para o banco
+  attr_accessor :etapa
+
   after_create_commit :broadcast_append_to_chat
 
   # Troca a mensagem na tela pelo conteúdo mais novo
@@ -26,28 +30,44 @@ class Message < ApplicationRecord
     content.lines.reject { |linha| linha.start_with?("|") }.join
   end
 
-  # Troca a tabela pelo mapa com as fotos. Se algo falhar, a tabela continua na tela
+  # Busca a posição e a foto das paradas. Se algo falhar, fica a tabela
   def montar_mapa(paginas, pagina_do_aeroporto)
     paradas = linhas_do_roteiro[0...-1] # a última linha é a volta
     return if paradas.blank? || paginas.blank?
 
-    lugares = WikipediaService.new(paginas.values + [pagina_do_aeroporto]).call
+    lugares = buscar_lugares(paginas.values + [pagina_do_aeroporto])
     chat.layover.salvar_posicao(lugares[pagina_do_aeroporto])
 
     novas = paradas.map do |hora, texto|
       stops.build(time: hora, name: texto[/\*\*(.+?)\*\*/, 1] || texto, description: texto[/\*\*:?\s*([^*]+)\z/, 1])
            .preencher(lugares[paginas[hora]], chat)
     end
-    return if novas.none?(&:latitude)
+    return stops.reset if novas.none?(&:latitude)
 
     novas.each(&:save!)
-    broadcast_replace_to_chat
   rescue StandardError => e
     Rails.logger.error("Mapa não montado: #{e.message}")
     stops.reset
   end
 
+  # Mostra o roteiro pronto: o mapa, ou a tabela se não deu para montar
+  def mostrar_roteiro
+    self.etapa = "ao-vivo"
+    broadcast_replace_to_chat
+  rescue StandardError => e
+    Rails.logger.error("Roteiro não mostrado: #{e.message}")
+  end
+
   private
+
+  # A Wikipedia recusa muitas consultas seguidas: mostra a tabela, espera o que ela pedir e tenta mais uma vez
+  def buscar_lugares(paginas)
+    WikipediaService.new(paginas).call
+  rescue OpenURI::HTTPError => e
+    mostrar_roteiro
+    sleep e.io.meta["retry-after"].to_i.clamp(5, 60)
+    WikipediaService.new(paginas).call
+  end
 
   # Mensagem nova entra na conversa de quem está com a escala aberta
   def broadcast_append_to_chat

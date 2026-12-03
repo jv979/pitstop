@@ -43,19 +43,11 @@ class WikipediaService
 
   private
 
-  # Se a Wikipedia recusar por excesso de consultas, espera o que ela pedir e tenta mais uma vez
   def buscar(site, parametros)
-    tentativas ||= 0
     query = parametros.merge(action: "query", format: "json", formatversion: 2).to_query
     resposta = URI.parse("https://#{site}/w/api.php?#{query}")
                   .open("User-Agent" => "assistente-de-escalas", open_timeout: 5, read_timeout: 5)
     JSON.parse(resposta.read)["query"]
-  rescue OpenURI::HTTPError => e
-    tentativas += 1
-    raise if tentativas > 1
-
-    sleep e.io.meta["retry-after"].to_i.clamp(5, 60)
-    retry
   end
 
   # "Schiphol Airport" => "Amsterdam Airport Schiphol"
