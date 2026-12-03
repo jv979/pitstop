@@ -81,24 +81,35 @@ class Chat < ApplicationRecord
   has_many :messages, dependent: :destroy
   has_one :layover, dependent: :destroy
 
-  # Manda a conversa inteira para a IA e salva a resposta
+  # Manda a conversa inteira para a IA e mostra a resposta aos poucos
   def responder
+    assistant_message = messages.create(role: "assistant", content: "")
+
     ruby_llm_chat = nova_conversa_ia
     ruby_llm_chat.with_instructions("#{SYSTEM_PROMPT}\nHoje é #{data_com_dia(Date.current)}.")
     ruby_llm_chat.with_thinking(effort: :low)
 
     messages.order(:created_at).each do |message|
+      next if message.content.blank? # a resposta que ainda vai ser escrita
+
       ruby_llm_chat.add_message(role: message.role, content: message.content)
     end
 
-    response = ruby_llm_chat.complete
-    assistant_message = messages.create(role: "assistant", content: response.content)
+    response = ruby_llm_chat.complete do |chunk|
+      next if chunk.content.blank?
+
+      assistant_message.content += chunk.content
+      assistant_message.broadcast_replace_to_chat
+    end
+
+    assistant_message.update(content: response.content)
+    assistant_message.broadcast_replace_to_chat
     atualizar_quadro
-    assistant_message
   rescue StandardError => e
     # Se a IA falhar, a conversa avisa em vez de dar erro 500
     Rails.logger.error("IA não respondeu: #{e.message}")
-    messages.create(role: "assistant", content: "Não consegui responder agora. Tente de novo em instantes.")
+    assistant_message.update(content: "Não consegui responder agora. Tente de novo em instantes.")
+    assistant_message.broadcast_replace_to_chat
   end
 
   # A data do voo; se a pessoa não falou, o dia em que a conversa começou

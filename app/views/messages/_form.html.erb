@@ -1,14 +1,12 @@
 <%= form_with model: [chat, message],
-              data: { controller: "espera",
-                      action: "turbo:submit-start->espera#call turbo:submit-end->espera#call" } do |f| %>
+              data: { controller: "espera", action: "turbo:submit-start->espera#limpar" } do |f| %>
   <% if message.errors.any? %>
     <p class="text-danger"><%= message.errors[:content].first %></p>
   <% end %>
 
   <div class="escrever">
     <%= f.text_area :content, rows: 1, required: true, class: "form-control", "aria-label": "Mensagem",
-          placeholder: "Ex.: na verdade saio às 18:00", data: { action: "keydown.enter->espera#enviar" } %>
+          placeholder: "Ex.: na verdade saio às 18:00", data: { espera_target: "campo", action: "keydown.enter->espera#enviar" } %>
     <%= f.submit "Enviar", class: "btn btn-primary", data: { espera_target: "botao" } %>
   </div>
-  <p class="d-none mt-2 mb-0" data-espera-target="aviso">Carregando...</p>
 <% end %>
