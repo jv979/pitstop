@@ -9,7 +9,7 @@
 .titulo-pg {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 16px;
@@ -21,6 +21,19 @@
     letter-spacing: -.01em;
     margin: 0;
   }
+}
+
+// "+" de Minhas escalas
+.btn-mais {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: $ambar;
+  font-size: 16px;
+
+  &:hover { color: $ambar; }
 }
 
 .vazio { color: $tinta-2; }
