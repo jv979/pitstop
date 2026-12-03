@@ -2,6 +2,8 @@ require "open-uri"
 
 # Busca a posição e a foto dos lugares na Wikipedia
 class WikipediaService
+  # Com um contato, a Wikipedia aceita bem mais consultas por minuto
+  USER_AGENT = "PitStop/1.0 (https://pitstop-jv979-2216b02d7e39.herokuapp.com/)"
   NAO_E_FOTO = /(?<![a-z])(map|mapa|locator|flag|bandeira|logo|coat|brasao)(?![a-z])/i
 
   def initialize(titulos = [])
@@ -45,9 +47,13 @@ class WikipediaService
 
   def buscar(site, parametros)
     query = parametros.merge(action: "query", format: "json", formatversion: 2).to_query
-    resposta = URI.parse("https://#{site}/w/api.php?#{query}")
-                  .open("User-Agent" => "assistente-de-escalas", open_timeout: 5, read_timeout: 5)
-    JSON.parse(resposta.read)["query"]
+    url = "https://#{site}/w/api.php?#{query}"
+
+    # A mesma consulta não é repetida no mesmo dia
+    Rails.cache.fetch(url, expires_in: 1.day) do
+      resposta = URI.parse(url).open("User-Agent" => USER_AGENT, open_timeout: 5, read_timeout: 5)
+      JSON.parse(resposta.read)["query"]
+    end
   end
 
   # "Schiphol Airport" => "Amsterdam Airport Schiphol"
