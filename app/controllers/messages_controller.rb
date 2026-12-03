@@ -7,7 +7,8 @@ class MessagesController < ApplicationController
     @message.chat = @chat
 
     if @message.save
-      @chat.responder
+      @assistant_message = @chat.messages.create(role: "assistant", content: "")
+      ResponderJob.perform_later(@assistant_message)
 
       respond_to do |format|
         format.turbo_stream # app/views/messages/create.turbo_stream.erb

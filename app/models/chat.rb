@@ -82,9 +82,7 @@ class Chat < ApplicationRecord
   has_one :layover, dependent: :destroy
 
   # Manda a conversa inteira para a IA e mostra a resposta aos poucos
-  def responder
-    assistant_message = messages.create(role: "assistant", content: "")
-
+  def responder(assistant_message)
     ruby_llm_chat = nova_conversa_ia
     ruby_llm_chat.with_instructions("#{SYSTEM_PROMPT}\nHoje é #{data_com_dia(Date.current)}.")
     ruby_llm_chat.with_thinking(effort: :low)
@@ -104,12 +102,20 @@ class Chat < ApplicationRecord
 
     assistant_message.update(content: response.content)
     assistant_message.broadcast_replace_to_chat
+    broadcast_botao
     atualizar_quadro
   rescue StandardError => e
     # Se a IA falhar, a conversa avisa em vez de dar erro 500
     Rails.logger.error("IA não respondeu: #{e.message}")
     assistant_message.update(content: "Não consegui responder agora. Tente de novo em instantes.")
     assistant_message.broadcast_replace_to_chat
+    broadcast_botao
+  end
+
+  # A IA ainda está escrevendo? Depois de 1 minuto libera, para o botão não ficar travado se algo der errado
+  def respondendo?
+    ultima = messages.order(:created_at).last
+    ultima.present? && ultima.content.blank? && ultima.created_at > 1.minute.ago
   end
 
   # A data do voo; se a pessoa não falou, o dia em que a conversa começou
@@ -118,6 +124,16 @@ class Chat < ApplicationRecord
   end
 
   private
+
+  # Libera o botão Enviar quando a resposta termina
+  def broadcast_botao
+    broadcast_replace_to self, target: "enviar", partial: "messages/botao", locals: { chat: self }
+  end
+
+  # Troca o quadro na tela de quem está com a escala aberta
+  def broadcast_quadro
+    broadcast_update_to self, target: "quadro", partial: "chats/quadro", locals: { chat: self, layover: layover }
+  end
 
   # O modelo fica em config/initializers/ruby_llm.rb. Ele é novo e a gem ainda não o conhece,
   # por isso avisamos que é da OpenAI e que existe
@@ -153,6 +169,7 @@ class Chat < ApplicationRecord
       itinerary_minutes: roteiro,
       recommendations: dados["recommendations"]
     )
+    broadcast_quadro
   rescue StandardError => e
     # Se o quadro falhar, a resposta da conversa continua valendo
     Rails.logger.error("Quadro não atualizado: #{e.message}")
