@@ -1,5 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Onde a plaquinha pode ficar em volta da bolinha
+const LADOS = ["direita", "esquerda", "cima", "baixo"]
+
 // Connects to data-controller="mapa"
 export default class extends Controller {
   static targets = ["tela"]
@@ -13,24 +16,34 @@ export default class extends Controller {
     const bounds = new maplibregl.LngLatBounds()
     lugares.forEach(lugar => bounds.extend(lugar))
 
-    // As plaquinhas ficam ao lado do ponto, por isso a margem maior nas laterais
+    // Espaço nas laterais para o nome das paradas
     const lateral = this.element.clientWidth > 500 ? 175 : 115
     this.map = new maplibregl.Map({
       container: this.telaTarget,
       style: "/mapa.json",
       bounds: bounds,
-      fitBoundsOptions: { padding: { top: 36, bottom: 40, left: lateral, right: lateral }, maxZoom: 14 },
+      fitBoundsOptions: this.margem(lateral),
       interactive: false,
       attributionControl: false // o crédito está embaixo do mapa
     })
 
     this.map.on("load", () => this.ligar(lugares))
     this.pontosValue.forEach(ponto => this.marcar(maplibregl, ponto, bounds.getCenter().lng))
-    this.conferirEspaco()
+
+    // Se os nomes não couberem, o mapa mostra só a hora e chega mais perto
+    if (!this.arrumarPlacas()) {
+      this.element.classList.add("so-hora")
+      this.map.fitBounds(bounds, { ...this.margem(50), animate: false })
+      this.arrumarPlacas()
+    }
   }
 
   disconnect() {
     if (this.map) this.map.remove()
+  }
+
+  margem(lateral) {
+    return { padding: { top: 45, bottom: 50, left: lateral, right: lateral }, maxZoom: 14 }
   }
 
   // Linha pontilhada na ordem das paradas
@@ -50,7 +63,8 @@ export default class extends Controller {
   // Bolinha no lugar exato e plaquinha para o lado de fora
   marcar(maplibregl, ponto, meio) {
     const marcador = document.createElement("div")
-    marcador.className = ponto.lugar[0] < meio ? "ponto esquerda" : "ponto"
+    marcador.className = "ponto"
+    marcador.dataset.lado = ponto.lugar[0] < meio ? "esquerda" : "direita"
 
     const placa = document.createElement("b")
     const nome = document.createElement("span")
@@ -62,31 +76,58 @@ export default class extends Controller {
     new maplibregl.Marker({ element: marcador }).setLngLat(ponto.lugar).addTo(this.map)
   }
 
-  // Plaquinha em cima de outra vai para o outro lado. Se ainda não couber, o mapa mostra só a hora
-  conferirEspaco() {
+  // Põe cada plaquinha no lado livre que menos cobre a linha. Devolve false se alguma não couber
+  arrumarPlacas() {
     const pontos = [...this.element.querySelectorAll(".ponto")]
-    pontos.forEach((ponto, i) => {
-      if (pontos.slice(0, i).some(outro => this.bate(ponto, outro))) ponto.classList.toggle("esquerda")
-    })
-
-    const mapa = this.element.getBoundingClientRect()
     const aeroporto = this.element.querySelector(".mapa-aeroporto")
-    const aperto = pontos.some((ponto, i) => {
-      const placa = this.placa(ponto)
-      return placa.left < mapa.left || placa.right > mapa.right ||
-        pontos.slice(0, i).some(outro => this.bate(ponto, outro)) ||
-        (aeroporto && this.bate(ponto, aeroporto))
+    const ocupados = aeroporto ? [...pontos, aeroporto] : [...pontos]
+    const linha = this.pontosDaLinha(pontos)
+
+    return pontos.map(ponto => {
+      const placa = ponto.querySelector("b")
+      const preferido = ponto.dataset.lado
+      const livres = [preferido, ...LADOS].map(lado => {
+        ponto.dataset.lado = lado
+        const cabe = this.cabe(placa, ocupados.filter(outro => outro !== ponto))
+        return { lado, cabe, cobre: this.quantoCobre(placa, linha) }
+      }).filter(opcao => opcao.cabe).sort((a, b) => a.cobre - b.cobre)
+
+      ponto.dataset.lado = livres.length > 0 ? livres[0].lado : preferido
+      ocupados.push(placa)
+      return livres.length > 0
+    }).every(Boolean)
+  }
+
+  cabe(placa, ocupados) {
+    const a = placa.getBoundingClientRect()
+    const mapa = this.element.getBoundingClientRect()
+    const dentro = a.left > mapa.left + 8 && a.right < mapa.right - 8 &&
+      a.top > mapa.top + 8 && a.bottom < mapa.bottom - 8
+
+    return dentro && !ocupados.some(outro => {
+      const b = outro.getBoundingClientRect()
+      return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
     })
-    this.element.classList.toggle("so-hora", aperto)
   }
 
-  placa(elemento) {
-    return (elemento.querySelector("b") || elemento).getBoundingClientRect()
+  // 50 pontinhos em cada trecho da linha, para saber por onde ela passa na tela
+  pontosDaLinha(pontos) {
+    const centros = pontos.map(ponto => {
+      const bolinha = ponto.getBoundingClientRect()
+      return { x: bolinha.left + bolinha.width / 2, y: bolinha.top + bolinha.height / 2 }
+    })
+    return centros.slice(1).flatMap((fim, i) => {
+      const inicio = centros[i]
+      return Array.from({ length: 50 }, (_, n) => ({
+        x: inicio.x + (fim.x - inicio.x) * n / 50,
+        y: inicio.y + (fim.y - inicio.y) * n / 50
+      }))
+    })
   }
 
-  bate(um, outro) {
-    const a = this.placa(um)
-    const b = this.placa(outro)
-    return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  // Quantos pontinhos da linha ficam embaixo da plaquinha
+  quantoCobre(placa, linha) {
+    const a = placa.getBoundingClientRect()
+    return linha.filter(({ x, y }) => x > a.left && x < a.right && y > a.top && y < a.bottom).length
   }
 }
