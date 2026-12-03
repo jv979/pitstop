@@ -25,7 +25,8 @@ class ChatsController < ApplicationController
     @message.chat = @chat
 
     if @message.save
-      @chat.responder
+      @assistant_message = @chat.messages.create(role: "assistant", content: "")
+      ResponderJob.perform_later(@assistant_message)
       redirect_to chat_path(@chat, anchor: "nova-mensagem")
     else
       render :new, status: :unprocessable_entity
