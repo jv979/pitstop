@@ -1,0 +1,47 @@
+<%# Mapa, linha do tempo com as fotos e hora da volta %>
+<div class="mapa" data-controller="mapa" data-mapa-pontos-value="<%= pontos_do_mapa(stops).to_json %>">
+  <div class="mapa-tela" data-mapa-target="tela"></div>
+  <% placa = placa_do_aeroporto(stops, message.chat.layover) %>
+  <% if placa %>
+    <span class="mapa-aeroporto"><%= placa %></span>
+  <% end %>
+</div>
+<p class="mapa-credito">
+  <%= link_to "OpenFreeMap", "https://openfreemap.org", target: "_blank", rel: "noopener" %>
+  <%= link_to "© OpenMapTiles", "https://www.openmaptiles.org", target: "_blank", rel: "noopener" %>
+  Data from <%= link_to "OpenStreetMap", "https://www.openstreetmap.org/copyright", target: "_blank", rel: "noopener" %>
+</p>
+
+<ol class="paradas" style="--paradas: <%= [stops.size, 3].max %>">
+  <% stops.each do |stop| %>
+    <li>
+      <% if stop.photo.present? %>
+        <%= image_tag stop.photo, alt: stop.name, class: "parada-foto" %>
+      <% else %>
+        <div class="parada-foto sem-foto"><i class="fa-solid fa-location-dot"></i></div>
+      <% end %>
+      <div class="parada-texto">
+        <b><%= stop.time %></b>
+        <strong><%= stop.name %></strong>
+        <span><%= stop.description %></span>
+      </div>
+    </li>
+  <% end %>
+</ol>
+
+<% hora, volta = message.linhas_do_roteiro.last %>
+<div class="volta"><b><%= hora %></b> <strong><%= volta.delete("*") %></strong></div>
+
+<% com_foto = stops.select { |stop| stop.photo.present? } %>
+<% if com_foto.any? %>
+  <details class="creditos">
+    <summary>Créditos das fotos</summary>
+    <% com_foto.each do |stop| %>
+      <div>
+        <%= link_seguro(stop.name, stop.photo_page) %>: <%= stop.author.presence || "autor não informado" %>,
+        <%= link_seguro(stop.license, stop.license_url) %>
+      </div>
+    <% end %>
+    Wikimedia Commons
+  </details>
+<% end %>

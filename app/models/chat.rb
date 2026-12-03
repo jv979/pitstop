@@ -71,6 +71,8 @@ class Chat < ApplicationRecord
     - city_arrival: hora em que o roteiro começa na cidade
     - city_departure: hora de sair da cidade
     - recommendations: resumo das sugestões em uma frase
+    - airport_page: título da página desse aeroporto na Wikipedia em inglês
+    - places: um objeto com as paradas da última tabela do assistente, sem a última linha, que é a volta. A chave é a hora da parada e o valor é o título exato da página do lugar principal na Wikipedia em inglês, ou null se você não tem certeza de que ela existe. Ex.: {"09:40": "Dam Square"}. Use {} se não houver tabela
 
     Use os horários mais recentes da conversa, no formato "HH:MM".
     Use null nos horários que a conversa ainda não disser e nos que o assistente pediu para conferir e a pessoa ainda não confirmou.
@@ -103,7 +105,7 @@ class Chat < ApplicationRecord
     assistant_message.update(content: response.content)
     assistant_message.broadcast_replace_to_chat
     broadcast_botao
-    atualizar_quadro
+    atualizar_quadro(assistant_message)
   rescue StandardError => e
     # Se a IA falhar, a conversa avisa em vez de dar erro 500
     Rails.logger.error("IA não respondeu: #{e.message}")
@@ -147,7 +149,7 @@ class Chat < ApplicationRecord
   end
 
   # A IA devolve os horários da conversa em JSON e o Ruby calcula os tempos do quadro
-  def atualizar_quadro
+  def atualizar_quadro(assistant_message)
     conversa = messages.order(:created_at).map do |message|
       "#{message.role} (#{data_com_dia(message.created_at)}): #{message.content}"
     end.join("\n\n")
@@ -170,6 +172,7 @@ class Chat < ApplicationRecord
       recommendations: dados["recommendations"]
     )
     broadcast_quadro
+    assistant_message.montar_mapa(dados["places"], dados["airport_page"])
   rescue StandardError => e
     # Se o quadro falhar, a resposta da conversa continua valendo
     Rails.logger.error("Quadro não atualizado: #{e.message}")

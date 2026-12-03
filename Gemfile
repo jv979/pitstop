@@ -49,6 +49,7 @@ gem "ruby_llm", "~> 1.16.0"
 gem "kramdown"
 gem "kramdown-parser-gfm"
 gem "rouge"
+gem "geocoder"
 gem "sassc-rails"
 
 group :development, :test do

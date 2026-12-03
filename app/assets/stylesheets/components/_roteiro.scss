@@ -1,0 +1,195 @@
+// Mapa e linha do tempo do roteiro
+
+.mapa {
+  position: relative;
+  height: 280px;
+  margin-top: 16px;
+  overflow: hidden;
+  background: $terminal;
+  border: 1px solid $linha;
+
+  // a plaquinha da parada e a do aeroporto
+  .ponto b,
+  .mapa-aeroporto {
+    position: absolute;
+    padding: 5px 7px;
+    border-radius: 2px;
+    background: $painel;
+    color: $ambar;
+    font: 600 16px/1 $headers-font;
+    white-space: nowrap;
+  }
+
+  .ponto b {
+    top: 50%;
+    left: 20px;
+    transform: translateY(-50%);
+  }
+
+  .ponto.esquerda b {
+    left: auto;
+    right: 20px;
+  }
+
+  .ponto span { color: $letra; }
+
+  &.so-hora .ponto span { display: none; }
+}
+
+.mapa-tela {
+  position: absolute;
+  inset: 0;
+}
+
+// do CSS do MapLibre, só o que este mapa usa
+.maplibregl-canvas { position: absolute; top: 0; left: 0; }
+.maplibregl-marker { position: absolute; top: 0; left: 0; }
+
+// bolinha igual à da linha do tempo
+.ponto,
+.parada-texto::before {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 4px solid $tinta;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.mapa .mapa-aeroporto {
+  left: 10px;
+  bottom: 10px;
+}
+
+.msg .mapa-credito {
+  margin: 3px 0 0;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: right;
+
+  a { color: $tinta-2; text-decoration: none; }
+  color: $tinta-2;
+}
+
+// ── linha do tempo ──
+.paradas {
+  display: grid;
+  grid-template-columns: repeat(var(--paradas), minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.3;
+}
+
+.parada-foto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid $linha;
+}
+
+.sem-foto {
+  display: grid;
+  place-items: center;
+  background: $terminal;
+  color: $cinza;
+}
+
+.parada-texto {
+  position: relative;
+  padding-top: 34px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 0;
+    z-index: 1;
+  }
+
+  // o pedaço da linha até a próxima parada
+  &::after {
+    content: "";
+    position: absolute;
+    top: 17px;
+    left: 0;
+    right: -12px;
+    height: 4px;
+    background: $tinta;
+  }
+
+  b { font: 600 21px/1.2 $headers-font; }
+  b, strong, span { display: block; }
+  span { font-size: 14px; color: $tinta-2; }
+}
+
+.paradas li:last-child .parada-texto::after { right: 0; }
+
+.volta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: $painel;
+  color: $letra;
+
+  b {
+    color: $ambar;
+    font: 600 21px/1.15 $headers-font;
+  }
+}
+
+.creditos {
+  margin-top: 8px;
+  font-size: 12px;
+  color: $tinta-2;
+
+  summary { text-decoration: underline; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  a { color: $tinta-2; }
+}
+
+// ── celular: linha em pé ──
+@media (max-width: 720px) {
+  .mapa {
+    height: 230px;
+
+    .ponto b,
+    .mapa-aeroporto { padding: 4px 6px; font-size: 15px; }
+
+    .mapa-aeroporto { left: 6px; bottom: 6px; }
+  }
+
+  .paradas { display: block; }
+
+  .paradas li {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 0 0 20px 34px;
+  }
+
+  .parada-foto { margin-top: 8px; aspect-ratio: 16 / 9; max-height: 170px; }
+  .sem-foto { display: none; }
+
+  .parada-texto {
+    position: static;
+    padding: 0;
+
+    &::before { top: 4px; }
+
+    &::after {
+      top: 10px;
+      right: auto;
+      bottom: -10px;
+      left: 7px;
+      width: 4px;
+      height: auto;
+    }
+  }
+
+  .paradas li:last-child .parada-texto::after { right: auto; bottom: -14px; }
+}
