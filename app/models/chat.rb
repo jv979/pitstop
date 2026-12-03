@@ -85,6 +85,7 @@ class Chat < ApplicationRecord
 
   # Manda a conversa inteira para a IA e mostra a resposta aos poucos
   def responder(assistant_message)
+    assistant_message.etapa = "montando"
     ruby_llm_chat = nova_conversa_ia
     ruby_llm_chat.with_instructions("#{SYSTEM_PROMPT}\nHoje é #{data_com_dia(Date.current)}.")
     ruby_llm_chat.with_thinking(effort: :low)
@@ -96,7 +97,7 @@ class Chat < ApplicationRecord
     end
 
     response = ruby_llm_chat.complete do |chunk|
-      next if chunk.content.blank?
+      next if chunk.content.to_s.empty? # quebra de linha também é conteúdo
 
       assistant_message.content += chunk.content
       assistant_message.broadcast_replace_to_chat
@@ -106,6 +107,7 @@ class Chat < ApplicationRecord
     assistant_message.broadcast_replace_to_chat
     broadcast_botao
     atualizar_quadro(assistant_message)
+    assistant_message.mostrar_roteiro
   rescue StandardError => e
     # Se a IA falhar, a conversa avisa em vez de dar erro 500
     Rails.logger.error("IA não respondeu: #{e.message}")

@@ -71,6 +71,28 @@
   color: $tinta-2;
 }
 
+// o lugar do mapa enquanto ele não chega
+.mapa-vazio {
+  display: grid;
+  place-items: center;
+}
+
+// quando a resposta acaba de chegar: mapa, linha do tempo e volta, nessa ordem
+.ao-vivo {
+  .paradas, .volta, .creditos { animation: surgir .5s both; }
+  .paradas { animation-delay: 1s; }
+  .volta { animation-delay: 1.8s; }
+  .creditos { animation-delay: 2.2s; }
+}
+
+@keyframes surgir {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ao-vivo .paradas, .ao-vivo .volta, .ao-vivo .creditos { animation: none; }
+}
+
 // ── linha do tempo ──
 .paradas {
   display: grid;

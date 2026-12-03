@@ -25,7 +25,14 @@ export default class extends Controller {
   }
 
   descer() {
-    if (this.seguir) {
+    if (!this.seguir) return
+
+    // O roteiro pronto é lido de cima para baixo: para no começo da resposta
+    const roteiro = this.element.querySelector(".ao-vivo:last-child .paradas")
+    if (roteiro) {
+      roteiro.closest(".msg").scrollIntoView({ block: "start", behavior: "instant" })
+      this.seguir = false
+    } else {
       window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })
     }
   }
