@@ -18,7 +18,7 @@
   <%= f.button "Ver onde deixar" %>
 <% end %>
 
-<ol class="paradas" style="--paradas: <%= [stops.size, 3].max %>">
+<ol class="paradas" style="--paradas: <%= stops.size %>">
   <% stops.each do |stop| %>
     <li>
       <% if stop.photo.present? %>
