@@ -249,3 +249,10 @@
 
   .paradas li:last-child .parada-texto::after { right: auto; bottom: -14px; }
 }
+
+// Setinha dos links que saem do PitStop
+.seta-externa {
+  font-size: .7em;
+  margin-left: .25em;
+  vertical-align: .1em;
+}
