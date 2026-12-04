@@ -7,9 +7,9 @@
   <% end %>
 </div>
 <p class="mapa-credito">
-  <%= link_to "OpenFreeMap", "https://openfreemap.org", target: "_blank", rel: "noopener" %>
-  <%= link_to "© OpenMapTiles", "https://www.openmaptiles.org", target: "_blank", rel: "noopener" %>
-  Data from <%= link_to "OpenStreetMap", "https://www.openstreetmap.org/copyright", target: "_blank", rel: "noopener" %>
+  <%= link_externo "OpenFreeMap", "https://openfreemap.org" %>
+  <%= link_externo "© OpenMapTiles", "https://www.openmaptiles.org" %>
+  Data from <%= link_externo "OpenStreetMap", "https://www.openstreetmap.org/copyright" %>
 </p>
 
 <%= form_with model: [message.chat, Message.new], class: "mala" do |f| %>

@@ -18,6 +18,6 @@ module StopsHelper
   end
 
   def link_seguro(texto, url)
-    url.to_s.start_with?("https://", "http://") ? link_to(texto, url, target: "_blank", rel: "noopener") : texto
+    url.to_s.start_with?("https://", "http://") ? link_externo(texto, url) : texto
   end
 end
